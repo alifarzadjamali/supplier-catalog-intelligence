@@ -1,0 +1,7 @@
+{
+  "split": "dev",
+  "correct": 4,
+  "total": 4,
+  "accuracy": 1.0,
+  "limitation": "Conditional on manually labelled image and caption boxes; not end-to-end automatic image-link accuracy."
+}
