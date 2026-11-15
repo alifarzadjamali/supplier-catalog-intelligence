@@ -1,4 +1,5 @@
 import csv
+import copy
 import hashlib
 import json
 import re
@@ -43,7 +44,8 @@ def text(value):
 def decimal(value):
     cleaned = re.sub(r"[£$€,\s]", "", text(value))
     try:
-        return Decimal(cleaned)
+        result = Decimal(cleaned)
+        return result if result.is_finite() else None
     except InvalidOperation:
         return None
 
@@ -251,12 +253,23 @@ def ingest(root, sources):
 
 
 def compare(products, quantity, target_currency, rates, tax_rate):
+    from .matching import specification_key
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+        raise ValueError("Quantity must be a positive integer")
+    tax = decimal(tax_rate)
+    if tax is None or not 0 <= tax <= 1:
+        raise ValueError("Invalid tax rate")
+    if any(decimal(rate) is None or decimal(rate) <= 0 for rate in rates.values()):
+        raise ValueError("Exchange rates must be finite and positive")
+    if decimal(rates.get(target_currency)) != Decimal(1):
+        raise ValueError("Target currency needs a rate of 1")
+    products = copy.deepcopy(products)
     groups = defaultdict(list)
     for index, product in enumerate(products):
         raw = product["raw"]
         # Exact specifications are the baseline. Images never establish equivalence.
-        key = tuple(match_value(k, raw[k]) for k in ("category", "material", "finish", "dimensions", "variant", "pack_size"))
-        if not all(key[:4]):
+        key = specification_key(raw)
+        if key is None:
             key = ("unmatched", index)
             product["issues"].append("insufficient specs for matching")
         groups[key].append(product)
@@ -273,6 +286,9 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             rate = Decimal(str(rates.get(raw["currency"]))) if raw["currency"] in rates else None
             shipping = Decimal(norm["delivery_charge"]) if norm["delivery_charge"] else None
             total = (subtotal + shipping) * (1 + Decimal(str(tax_rate))) * rate if subtotal is not None and shipping is not None and rate is not None else None
+            if raw["delivery_condition"].strip().casefold() not in {"", "per order"}:
+                product["issues"].append("delivery condition unresolved")
+                total = None
             if rate is None:
                 product["issues"].append("exchange rate missing")
             rows.append({"group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if len(members) > 1 and key[0] != "unmatched" else "no verified comparable option", "confidence": "candidate" if len(members) > 1 and key[0] != "unmatched" else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
