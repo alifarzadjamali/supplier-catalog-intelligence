@@ -1,0 +1,143 @@
+{
+  "protocol": "Source-document held-out extraction; first three labelled UCI rows only. Controls are reported separately.",
+  "environment": {
+    "python": "3.14.6",
+    "tesseract": "5.5.3.20260724",
+    "packages": {
+      "PyMuPDF": "2.0",
+      "Pillow": "12.2.0",
+      "pytesseract": "0.3.13",
+      "torch": "2.11.0+cu128",
+      "transformers": "4.51.1"
+    }
+  },
+  "labels_sha256": "526907cab07785f90eae48f51290b7690dcc7c83c6283336f009cccf73011390",
+  "extraction": [
+    {
+      "document": "retail",
+      "expected_products": 3,
+      "extracted_products": 3,
+      "matched_products": 3,
+      "false_positive_products": 0,
+      "field_correct": 9,
+      "field_count": 9,
+      "field_recall": 1.0,
+      "evidence_correct": 9,
+      "unknown_delivered_totals": 3,
+      "unresolved_delivery_terms": 3
+    },
+    {
+      "document": "pico",
+      "expected_products": 1,
+      "extracted_products": 0,
+      "matched_products": 0,
+      "false_positive_products": 0,
+      "field_correct": 0,
+      "field_count": 2,
+      "field_recall": 0.0,
+      "evidence_correct": 0,
+      "unknown_delivered_totals": 0,
+      "unresolved_delivery_terms": 0
+    }
+  ],
+  "ocr": [
+    {
+      "document": "pico",
+      "id": "pico",
+      "wer": {
+        "errors": 5,
+        "reference_units": 8,
+        "rate": 0.625
+      },
+      "limitation": "Rendered digital PDF crop, not an independent physical scan."
+    }
+  ],
+  "comparisons": {
+    "split": "dev",
+    "correct": 2,
+    "count": 2,
+    "pairs": [
+      {
+        "left": "chair-0",
+        "right": "chair-1",
+        "expected": "insufficient evidence",
+        "reason": "Different model; pack size and complete dimensions absent",
+        "predicted": "insufficient evidence"
+      },
+      {
+        "left": "chair-2",
+        "right": "chair-3",
+        "expected": "insufficient evidence",
+        "reason": "Different model and unknown complete specifications",
+        "predicted": "insufficient evidence"
+      }
+    ],
+    "limitation": "Only insufficient-evidence negatives; no positive-pair precision/recall claim."
+  },
+  "arithmetic_control": {
+    "passed": true,
+    "expected_total": "372.00",
+    "expected_units": 6
+  },
+  "image_link_held_out": null,
+  "image_match_held_out": null,
+  "gaps": [
+    "Independent human label verification",
+    "Held-out physical scans",
+    "Independent-view positive product pairs",
+    "Current supplier quotes with confirmed terms"
+  ],
+  "layout_held_out": {
+    "model": "microsoft/table-transformer-detection",
+    "revision": "2357cbe2b5a5d1c03e54f32764f06058933b65ab",
+    "threshold": 0.5,
+    "iou_threshold": 0.5,
+    "split": "test",
+    "results": [
+      {
+        "document": "pico",
+        "page": 3,
+        "baseline": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "learned": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "baseline_boxes": [
+          [
+            288,
+            624,
+            661,
+            768
+          ],
+          [
+            289,
+            331,
+            609,
+            511
+          ]
+        ],
+        "learned_boxes": [
+          [
+            203.9089813232422,
+            143.4258575439453,
+            652.705322265625,
+            774.95068359375
+          ]
+        ]
+      }
+    ],
+    "decision": "Experimental only; do not enable unless it beats baseline and passes independent held-out catalogues.",
+    "limitations": "Product-card regions are out of the table model training domain. This measures region localization, not cell/field accuracy."
+  }
+}

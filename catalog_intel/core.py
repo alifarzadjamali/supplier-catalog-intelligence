@@ -11,6 +11,7 @@ from pathlib import Path
 FIELDS = ["sku", "name", "category", "material", "finish", "dimensions", "variant", "pack_size", "currency", "unit_price", "moq", "availability", "delivery_charge", "delivery_condition", "lead_time_days", "image"]
 ALIASES = {"product": "name", "product_name": "name", "price": "unit_price", "price_per_unit": "unit_price", "shipping": "delivery_charge", "shipping_fee": "delivery_charge", "lead_time": "lead_time_days", "lead_days": "lead_time_days", "minimum_order_quantity": "moq", "pack": "pack_size", "size": "dimensions", "photo": "image"}
 MONEY = {"GBP", "USD", "EUR"}
+ALIASES.update({"stockcode": "sku", "description": "name", "unitprice": "unit_price"})
 
 
 def sha256(path):
