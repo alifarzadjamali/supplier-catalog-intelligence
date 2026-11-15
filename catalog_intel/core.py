@@ -245,6 +245,8 @@ def ingest(root, sources):
                         else:
                             product["image_sha256"] = sha256(image_path)
                     products.append(product)
+                    from .review import product_id
+                    product["id"] = product_id(product, sha256(path))
                 if len(products) == start_count:
                     errors.append(f"{rel}: no supported product rows found; manual review required")
             except Exception as exc:
