@@ -1,0 +1,70 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "split": "dev",
+  "queries": 4,
+  "gallery": 4,
+  "baseline": {
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "rankings": [
+      [
+        "chair-0",
+        "chair-1",
+        "chair-2",
+        "chair-3"
+      ],
+      [
+        "chair-1",
+        "chair-2",
+        "chair-0",
+        "chair-3"
+      ],
+      [
+        "chair-2",
+        "chair-1",
+        "chair-3",
+        "chair-0"
+      ],
+      [
+        "chair-3",
+        "chair-2",
+        "chair-1",
+        "chair-0"
+      ]
+    ]
+  },
+  "learned": {
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "rankings": [
+      [
+        "chair-0",
+        "chair-1",
+        "chair-3",
+        "chair-2"
+      ],
+      [
+        "chair-1",
+        "chair-3",
+        "chair-0",
+        "chair-2"
+      ],
+      [
+        "chair-2",
+        "chair-1",
+        "chair-3",
+        "chair-0"
+      ],
+      [
+        "chair-3",
+        "chair-1",
+        "chair-0",
+        "chair-2"
+      ]
+    ]
+  },
+  "protocol": "Each query is a half-resolution, 0.75-contrast version of its own real catalogue crop, with three other chairs as distractors.",
+  "decision": "Not enabled in production: augmentation retrieval cannot establish cross-supplier equivalence or generalization.",
+  "limitations": "No independent-view positives or held-out image pairs. Scores are retrieval smoke tests only."
+}
