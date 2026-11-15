@@ -181,6 +181,7 @@ def read_pdf(path, rel, supplier):
                     method = "pdf page OCR"
                 except (ImportError, FileNotFoundError) as exc:
                     raise RuntimeError(f"Page {page_number} has no text; install Tesseract OCR") from exc
+            labelled = False
             for line_number, line in enumerate(lines, 1):
                 # The starter parser expects a labelled, pipe-delimited product row.
                 values = labelled_row(line)
@@ -189,7 +190,11 @@ def read_pdf(path, rel, supplier):
                 locations = {key: f"page {page_number}, text line {line_number}" for key in values}
                 result = record(supplier, rel, values, locations, method)
                 if result:
+                    labelled = True
                     yield result
+            if method == "pdf text" and not labelled:
+                from .layout import pdf_tables
+                yield from pdf_tables(page, rel, supplier)
 
 
 def read_image(path, rel, supplier):
@@ -228,6 +233,7 @@ def ingest(root, sources):
                 errors.append(f"Unsupported file: {rel}")
                 continue
             try:
+                start_count = len(products)
                 for product in reader(path, rel, source["supplier"]):
                     image_ref = product["raw"]["image"]
                     if image_ref:
@@ -237,6 +243,8 @@ def ingest(root, sources):
                         else:
                             product["image_sha256"] = sha256(image_path)
                     products.append(product)
+                if len(products) == start_count:
+                    errors.append(f"{rel}: no supported product rows found; manual review required")
             except Exception as exc:
                 errors.append(f"{rel}: {exc}")
     return products, errors
