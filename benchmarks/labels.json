@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "annotation_method": "Manually transcribed by coding agent from source cells and rendered chair page; not independently human-verified.",
+  "documents": [
+    {
+      "id": "chairs",
+      "family": "chairs",
+      "split": "dev",
+      "path": "chairs.pdf",
+      "source_url": "https://archive.org/download/bankofficelibrar00heyw/bankofficelibrar00heyw.pdf",
+      "access_terms": "Public download, no authentication",
+      "reuse_terms": "Historical US publication; no explicit scan licence in metadata. Local research only; originals/crops not redistributed.",
+      "attribution": "Heywood-Wakefield Company, ca. 1910; Winterthur Museum Library scan",
+      "sha256": "71330c6a0cfbccb831ab216868209010b2686c277cb800939578a386c7b79b8f",
+      "products": [
+        {
+          "id": "chair-0",
+          "fields": {
+            "sku": "A 707-5 P L",
+            "name": "Perforated Leather Seat",
+            "material": "Oak",
+            "finish": "Light Golden",
+            "unit_price": "8.75"
+          },
+          "evidence": {
+            "sku": {
+              "page": 9,
+              "bbox": [
+                140,
+                490,
+                310,
+                550
+              ]
+            },
+            "name": {
+              "page": 9,
+              "bbox": [
+                140,
+                490,
+                310,
+                550
+              ]
+            },
+            "material": {
+              "page": 9,
+              "bbox": [
+                140,
+                490,
+                310,
+                550
+              ]
+            },
+            "finish": {
+              "page": 9,
+              "bbox": [
+                140,
+                490,
+                310,
+                550
+              ]
+            },
+            "unit_price": {
+              "page": 9,
+              "bbox": [
+                140,
+                490,
+                310,
+                550
+              ]
+            }
+          },
+          "image": {
+            "page": 9,
+            "bbox": [
+              110,
+              145,
+              340,
+              480
+            ]
+          },
+          "text_bbox": [
+            140,
+            490,
+            310,
+            550
+          ],
+          "transcript": "A 707-5 P L\nPerforated Leather Seat\nOak, Light Golden\n$8.75"
+        },
+        {
+          "id": "chair-1",
+          "fields": {
+            "sku": "A 707-5 X Y P L",
+            "name": "Perforated Leather Seat",
+            "material": "Oak",
+            "finish": "Light Golden",
+            "unit_price": "10.50"
+          },
+          "evidence": {
+            "sku": {
+              "page": 9,
+              "bbox": [
+                495,
+                474,
+                660,
+                531
+              ]
+            },
+            "name": {
+              "page": 9,
+              "bbox": [
+                495,
+                474,
+                660,
+                531
+              ]
+            },
+            "material": {
+              "page": 9,
+              "bbox": [
+                495,
+                474,
+                660,
+                531
+              ]
+            },
+            "finish": {
+              "page": 9,
+              "bbox": [
+                495,
+                474,
+                660,
+                531
+              ]
+            },
+            "unit_price": {
+              "page": 9,
+              "bbox": [
+                495,
+                474,
+                660,
+                531
+              ]
+            }
+          },
+          "image": {
+            "page": 9,
+            "bbox": [
+              465,
+              145,
+              690,
+              475
+            ]
+          },
+          "text_bbox": [
+            495,
+            474,
+            660,
+            531
+          ],
+          "transcript": "A 707-5 X Y P L\nPerforated Leather Seat\nOak, Light Golden\n$10.50"
+        },
+        {
+          "id": "chair-2",
+          "fields": {
+            "sku": "A 707-2 X Y P L",
+            "name": "Perforated Leather Seat",
+            "material": "Oak",
+            "finish": "Light Golden",
+            "unit_price": "8.75"
+          },
+          "evidence": {
+            "sku": {
+              "page": 9,
+              "bbox": [
+                135,
+                992,
+                312,
+                1053
+              ]
+            },
+            "name": {
+              "page": 9,
+              "bbox": [
+                135,
+                992,
+                312,
+                1053
+              ]
+            },
+            "material": {
+              "page": 9,
+              "bbox": [
+                135,
+                992,
+                312,
+                1053
+              ]
+            },
+            "finish": {
+              "page": 9,
+              "bbox": [
+                135,
+                992,
+                312,
+                1053
+              ]
+            },
+            "unit_price": {
+              "page": 9,
+              "bbox": [
+                135,
+                992,
+                312,
+                1053
+              ]
+            }
+          },
+          "image": {
+            "page": 9,
+            "bbox": [
+              115,
+              655,
+              330,
+              990
+            ]
+          },
+          "text_bbox": [
+            135,
+            992,
+            312,
+            1053
+          ],
+          "transcript": "A 707-2 X Y P L\nPerforated Leather Seat\nOak, Light Golden\n$8.75"
+        },
+        {
+          "id": "chair-3",
+          "fields": {
+            "sku": "A 707-2 K P L",
+            "name": "Perforated Leather Seat",
+            "material": "Oak",
+            "finish": "Light Golden",
+            "unit_price": "9.75",
+            "dimensions": "Height, 33 inches"
+          },
+          "evidence": {
+            "sku": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            },
+            "name": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            },
+            "material": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            },
+            "finish": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            },
+            "unit_price": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            },
+            "dimensions": {
+              "page": 9,
+              "bbox": [
+                493,
+                994,
+                670,
+                1065
+              ]
+            }
+          },
+          "image": {
+            "page": 9,
+            "bbox": [
+              465,
+              528,
+              690,
+              994
+            ]
+          },
+          "text_bbox": [
+            493,
+            994,
+            670,
+            1065
+          ],
+          "transcript": "A 707-2 K P L\nPerforated Leather Seat\nHeight, 33 inches\nOak, Light Golden\n$9.75"
+        }
+      ],
+      "pages": [
+        9
+      ],
+      "render_scale": 1.5,
+      "regions": [
+        {
+          "page": 9,
+          "label": "product_card",
+          "bbox": [
+            110,
+            145,
+            340,
+            550
+          ]
+        },
+        {
+          "page": 9,
+          "label": "product_card",
+          "bbox": [
+            465,
+            145,
+            690,
+            531
+          ]
+        },
+        {
+          "page": 9,
+          "label": "product_card",
+          "bbox": [
+            115,
+            655,
+            330,
+            1053
+          ]
+        },
+        {
+          "page": 9,
+          "label": "product_card",
+          "bbox": [
+            465,
+            528,
+            690,
+            1065
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retail",
+      "family": "retail",
+      "split": "test",
+      "path": "Online Retail.xlsx",
+      "source_url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+      "access_terms": "Public download, no authentication",
+      "reuse_terms": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Daqing Chen, Online Retail (2015), UCI, DOI 10.24432/C5BW33",
+      "sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+      "products": [
+        {
+          "id": "retail-2",
+          "fields": {
+            "sku": "85123A",
+            "name": "WHITE HANGING HEART T-LIGHT HOLDER",
+            "unit_price": "2.55"
+          },
+          "evidence": {
+            "sku": {
+              "cell": "Sheet1!B2"
+            },
+            "name": {
+              "cell": "Sheet1!C2"
+            },
+            "unit_price": {
+              "cell": "Sheet1!F2"
+            }
+          }
+        },
+        {
+          "id": "retail-3",
+          "fields": {
+            "sku": "71053",
+            "name": "WHITE METAL LANTERN",
+            "unit_price": "3.39"
+          },
+          "evidence": {
+            "sku": {
+              "cell": "Sheet1!B3"
+            },
+            "name": {
+              "cell": "Sheet1!C3"
+            },
+            "unit_price": {
+              "cell": "Sheet1!F3"
+            }
+          }
+        },
+        {
+          "id": "retail-4",
+          "fields": {
+            "sku": "84406B",
+            "name": "CREAM CUPID HEARTS COAT HANGER",
+            "unit_price": "2.75"
+          },
+          "evidence": {
+            "sku": {
+              "cell": "Sheet1!B4"
+            },
+            "name": {
+              "cell": "Sheet1!C4"
+            },
+            "unit_price": {
+              "cell": "Sheet1!F4"
+            }
+          }
+        }
+      ],
+      "rows": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "pico",
+      "family": "pico",
+      "split": "test",
+      "path": "pico.pdf",
+      "source_url": "https://datasheets.raspberrypi.com/pico/pico-product-brief.pdf",
+      "access_terms": "Public download, no authentication",
+      "reuse_terms": "Publisher describes most PDF documentation as CC BY-ND 4.0; retain originals and derivatives locally; no redistribution.",
+      "attribution": "Raspberry Pi Trading Ltd, Raspberry Pi Pico product brief, January 2021",
+      "sha256": "39ec4bf8bacf76d993bd1f6de9d1b32bf40ff3ebf972c76dce6235fc16d00b60",
+      "products": [
+        {
+          "id": "pico",
+          "fields": {
+            "name": "Raspberry Pi Pico",
+            "dimensions": "21 mm x 51 mm"
+          },
+          "evidence": {
+            "name": {
+              "page": 3
+            },
+            "dimensions": {
+              "page": 3
+            }
+          },
+          "transcript": "Form factor: 21 mm x 51 mm"
+        }
+      ],
+      "pages": [
+        3
+      ],
+      "render_scale": 1.5,
+      "regions": []
+    }
+  ],
+  "comparisons": [
+    {
+      "left": "chair-0",
+      "right": "chair-1",
+      "expected": "insufficient evidence",
+      "reason": "Different model; pack size and complete dimensions absent"
+    },
+    {
+      "left": "chair-2",
+      "right": "chair-3",
+      "expected": "insufficient evidence",
+      "reason": "Different model and unknown complete specifications"
+    }
+  ]
+}
