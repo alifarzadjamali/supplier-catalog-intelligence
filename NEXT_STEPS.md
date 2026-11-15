@@ -1,21 +1,40 @@
-# Next session: supplier catalog intelligence
+# Supplier catalog intelligence handoff
 
-## Where things stand
+## Completed in the authorized 16-commit batch
 
-- `main` is pushed to `origin/main` at `b8af51a`. The project has 15 commits total, the agreed limit.
-- The runnable baseline reads CSV, XLSX, and labelled digital PDF product rows. Optional Tesseract OCR handles image files and image-only PDF pages when installed.
-- The invented demo has 36 chair options from three suppliers. Three unit/demo tests pass. Output includes source evidence, a comparison, and a review queue.
-- The GitHub README has a workflow diagram and example comparison.
-- Limits: no real-document benchmark yet; PDF extraction expects `PRODUCT |` rows; OCR is not verified locally; no learned document-layout or image model; no human correction interface.
+- Added three real-document source records, eight manually transcribed product
+  labels, cell/page/image evidence, source hashes and document-family splits.
+  Source files and crops stay in ignored `private/benchmark/`.
+- Located and verified Tesseract 5.5.3, installed OCR/test extras, and measured
+  raw OCR, contrast, denoising and deskew. Raw won the development experiment.
+- Added ordinary PDF table extraction, page geometry, and an explicit error
+  when ingestion finds no supported product rows.
+- Ran Table Transformer on scanned product cards and a held-out specification
+  table. It remains experimental; region detection is not field extraction.
+- Added source-linked image crops and geometry-based link suggestions; ran CLIP
+  against a pixel baseline. Both passed the tiny transformed-crop retrieval test,
+  so there is no demonstrated reason to enable CLIP in production.
+- Required complete material/dimension/variant/pack specifications for candidate
+  groups; unresolved delivery conditions prevent a delivered total.
+- Added CLI corrections with original evidence, reviewer/reason/time audit,
+  stale-value conflict checks and recalculated output.
+- Published separate development and held-out metrics, an arithmetic control,
+  31 passing regression tests, and a CI workflow.
 
-## Do next, in order
+See [benchmarks/RESULTS.md](benchmarks/RESULTS.md) for measured results and scope.
 
-1. **Make a labelled test set.** Find permitted real spreadsheet, ordinary digital PDF, scanned catalogue pages, and product images. Record access/reuse terms. Hand-label products, field values, page/cell evidence, image links, and expected comparisons. Keep private files out of Git.
-2. **Set up and evaluate Tesseract.** Install the executable and Python extras, add representative scans, run OCR, and measure word/field errors. Try deskew, contrast, and denoising only where they improve measured results.
-3. **Test document layout models.** Establish a simple PDF/OCR layout baseline, then evaluate Table Transformer or another suitable learned model on hard tables and product cards. Keep the model only if it improves the labelled set.
-4. **Test image linking and matching.** Link page images to product records, then evaluate an image embedding model for candidate retrieval. Require compatible material, dimensions, variant, and pack size before suggesting a comparison.
-5. **Add human review and evaluation.** Allow corrections with preserved original evidence. Report extraction, layout, OCR, image-link, and match metrics, plus arithmetic checks and unresolved delivery terms on held-out documents.
+## Remaining work requiring additional evidence
 
-## Start tomorrow
+1. Obtain more permission-cleared contemporary supplier catalogues, including
+   independent held-out scans and independent photos of comparable products.
+2. Have a human verify labels, including positive and negative comparison pairs.
+3. Extend product extraction to key/value briefs and ordinary scanned cards.
+   The current held-out digital brief yields zero products and is flagged.
+4. Re-evaluate layout and retrieval on those new documents without tuning on
+   the test split. Keep models experimental until they demonstrably help.
+5. Expand held-out image-link, match and delivery-term evaluation; the current
+   dataset cannot support those claims.
 
-Inspect the current repo and tests, then begin with the labelled test set and Tesseract setup. Do not claim the planned models work before measuring them. The 15-commit cap is already reached; ask about a new commit allowance before making another commit.
+The user's allowance for this batch was exactly 16 new commits after `54f5102`.
+This replaces the previous session's 15-commit note. Any subsequent work should
+follow the user's next instruction and commit allowance.

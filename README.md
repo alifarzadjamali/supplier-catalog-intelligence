@@ -40,13 +40,17 @@ Copy `demo/config.json` as a template. Paths are relative to the config file. Se
 
 CSV and XLSX files should have a header row. Useful columns are `sku`, `name`, `category`, `material`, `finish`, `dimensions`, `variant`, `pack_size`, `currency`, `unit_price`, `moq`, `availability`, `delivery_charge`, `delivery_condition`, `lead_time_days`, and `image`. Price is per pack; `pack_size` is units per pack. Shipping is per order. Delivery charge `0` means explicitly free; blank means unknown. Lead time is days or a range such as `5-8`.
 
-Digital PDF rows currently need this form on one text line:
+Digital PDFs support ruled tables with recognizable SKU/name headers. The original labelled-row format also remains supported:
 
 ```text
 PRODUCT | sku=ABC-1 | name=Oak chair | category=dining chair | material=oak | finish=natural | dimensions=48x52x78 cm | variant=standard | pack_size=1 | currency=GBP | unit_price=120 | moq=1 | delivery_charge=20 | lead_time_days=5-8
 ```
 
-For image OCR, install `pip install -e .[ocr]` and the Tesseract executable. OCR errors are reported in `ingestion_errors.json`. OCR text still needs the labelled row format. This is an explicit baseline, not a general visual catalogue model. Product images are retained as references when provided, but are not matched automatically. Matching requires exact category, material, finish, dimensions, variant, and pack size; a shared group is a comparison suggestion. Output includes review flags for missing facts. There is no live supplier data or claimed model benchmark yet.
+For image OCR, install `pip install -e ".[ocr]"` and Tesseract. Run `python -m catalog_intel.ocr` to check discovery; set `TESSERACT_CMD` for a custom executable. Windows installer registry locations are supported. OCR uses unfiltered images by default following the measured preprocessing experiment. OCR product ingestion still expects labelled rows. Files without supported product rows are explicitly reported in `ingestion_errors.json`.
+
+Matching requires populated category, material, finish, dimensions, variant, and valid pack size. Missing facts never establish equivalence. Unknown shipping and unresolved delivery conditions leave totals unknown; `per order` is recognized as unconditional. Image similarity cannot bypass specification checks.
+
+A small real-document benchmark and optional Table Transformer/CLIP experiments are now available. Neither model is enabled in the production workflow. See [measured results and limitations](benchmarks/RESULTS.md).
 
 ## Checks
 
@@ -56,3 +60,30 @@ python -m pytest
 ```
 
 This independent portfolio project is not affiliated with the clients who inspired the proposal. External source terms remain with their owners.
+
+## Correct a product
+
+Every extraction writes `products.json`, and review rows include a stable `product_id` tied to the source file hash and original evidence. Create a correction using the ID from `review_queue.csv`:
+
+```powershell
+python -m catalog_intel.review_cli demo/output/products.json --id YOUR_PRODUCT_ID --field delivery_charge --value 15 --reviewer "Your name" --reason "Confirmed against supplier quote" -o private/corrections.json
+catalog-intel demo/config.json -o private/reviewed-output --corrections private/corrections.json
+```
+
+The first command writes a correction file; the second applies it and recalculates the comparison. Original values and evidence remain in `products.json`, alongside an audit containing the reviewer, reason, timestamp, and old/new values. Corrections reject stale old values or changed source IDs. Append multiple edits against the same original `products.json` and correction file. Do not replay the complete correction file against already corrected products.
+
+## Reproduce the research runs
+
+```powershell
+python -m pip install -e ".[test,ocr,models]"
+python scripts/fetch_benchmark.py
+python -m catalog_intel.ocr
+python scripts/evaluate_ocr.py
+python scripts/evaluate_layout.py
+python scripts/prepare_images.py
+python scripts/evaluate_images.py
+python scripts/evaluate_benchmark.py --models
+python -m pytest -q
+```
+
+Downloads and derived crops stay in ignored `private/benchmark/`. Model weights use the Hugging Face cache. Source hashes and model revisions make changes detectable. Network access is needed on the first run; ordinary unit tests need neither downloads nor models nor Tesseract. For OCR ablations, pass `--mode contrast`, `--mode denoise`, or `--mode deskew` with a distinct `--output` to `evaluate_ocr.py`.
