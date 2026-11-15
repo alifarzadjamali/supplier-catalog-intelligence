@@ -463,14 +463,31 @@
               "page": 3
             }
           },
-          "transcript": "Form factor: 21 mm x 51 mm"
+          "transcript": "Form factor: 21 mm ? 51 mm",
+          "text_bbox": [
+            88,
+            154,
+            415,
+            181
+          ]
         }
       ],
       "pages": [
         3
       ],
       "render_scale": 1.5,
-      "regions": []
+      "regions": [
+        {
+          "page": 3,
+          "label": "table",
+          "bbox": [
+            88,
+            156,
+            665,
+            769
+          ]
+        }
+      ]
     }
   ],
   "comparisons": [

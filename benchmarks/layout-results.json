@@ -1,0 +1,59 @@
+{
+  "model": "microsoft/table-transformer-detection",
+  "revision": "2357cbe2b5a5d1c03e54f32764f06058933b65ab",
+  "threshold": 0.5,
+  "iou_threshold": 0.5,
+  "split": "dev",
+  "results": [
+    {
+      "document": "chairs",
+      "page": 9,
+      "baseline": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "learned": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "baseline_boxes": [
+        [
+          114,
+          112,
+          496,
+          547
+        ],
+        [
+          121,
+          665,
+          320,
+          1049
+        ],
+        [
+          468,
+          152,
+          685,
+          1062
+        ]
+      ],
+      "learned_boxes": [
+        [
+          191.5887908935547,
+          998.9155883789062,
+          648.8372192382812,
+          1125.8985595703125
+        ]
+      ]
+    }
+  ],
+  "decision": "Experimental only; do not enable unless it beats baseline and passes independent held-out catalogues.",
+  "limitations": "Product-card regions are out of the table model training domain. This measures region localization, not cell/field accuracy."
+}
