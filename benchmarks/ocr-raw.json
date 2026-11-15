@@ -1,0 +1,76 @@
+{
+  "engine": "5.5.3.20260724",
+  "split": "dev",
+  "mode": "raw",
+  "word_errors": 14,
+  "reference_words": 77,
+  "wer": 0.18181818181818182,
+  "field_recall": 0.8095238095238095,
+  "note": "Field substring recall measures OCR visibility, not structured extraction accuracy. Crops are manually supplied.",
+  "results": [
+    {
+      "id": "chair-0",
+      "wer": {
+        "errors": 2,
+        "reference_units": 17,
+        "rate": 0.11764705882352941
+      },
+      "cer": {
+        "errors": 4,
+        "reference_units": 59,
+        "rate": 0.06779661016949153
+      },
+      "field_hits": 4,
+      "field_count": 5,
+      "prediction": "A 707-5 PL Perforated Leather Seat Oak, Light Golden $8.75"
+    },
+    {
+      "id": "chair-1",
+      "wer": {
+        "errors": 8,
+        "reference_units": 19,
+        "rate": 0.42105263157894735
+      },
+      "cer": {
+        "errors": 8,
+        "reference_units": 64,
+        "rate": 0.125
+      },
+      "field_hits": 4,
+      "field_count": 5,
+      "prediction": "A075 XY PL Perforated Leather Seat Oak, Light Golden $10.50"
+    },
+    {
+      "id": "chair-2",
+      "wer": {
+        "errors": 2,
+        "reference_units": 19,
+        "rate": 0.10526315789473684
+      },
+      "cer": {
+        "errors": 4,
+        "reference_units": 63,
+        "rate": 0.06349206349206349
+      },
+      "field_hits": 4,
+      "field_count": 5,
+      "prediction": "A 707-2 X Y PL Perforated Leather Seat Oak, Light Golden $8.75"
+    },
+    {
+      "id": "chair-3",
+      "wer": {
+        "errors": 2,
+        "reference_units": 22,
+        "rate": 0.09090909090909091
+      },
+      "cer": {
+        "errors": 5,
+        "reference_units": 79,
+        "rate": 0.06329113924050633
+      },
+      "field_hits": 5,
+      "field_count": 6,
+      "prediction": "A 707-2 K PL Perforated Leather Seat Height, 33 inches Oak, Light Golden $9.75"
+    }
+  ]
+}
