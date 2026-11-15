@@ -236,6 +236,7 @@ def ingest(root, sources):
                 continue
             try:
                 start_count = len(products)
+                source_hash = sha256(path)
                 for product in reader(path, rel, source["supplier"]):
                     image_ref = product["raw"]["image"]
                     if image_ref:
@@ -246,7 +247,7 @@ def ingest(root, sources):
                             product["image_sha256"] = sha256(image_path)
                     products.append(product)
                     from .review import product_id
-                    product["id"] = product_id(product, sha256(path))
+                    product["id"] = product_id(product, source_hash)
                 if len(products) == start_count:
                     errors.append(f"{rel}: no supported product rows found; manual review required")
             except Exception as exc:
@@ -293,7 +294,7 @@ def compare(products, quantity, target_currency, rates, tax_rate):
                 total = None
             if rate is None:
                 product["issues"].append("exchange rate missing")
-            rows.append({"group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if len(members) > 1 and key[0] != "unmatched" else "no verified comparable option", "confidence": "candidate" if len(members) > 1 and key[0] != "unmatched" else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
+            rows.append({"product_id": product.get("id", ""), "group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if len(members) > 1 and key[0] != "unmatched" else "no verified comparable option", "confidence": "candidate" if len(members) > 1 and key[0] != "unmatched" else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
     return rows
 
 
@@ -309,7 +310,7 @@ def write_report(out, rows, inventory_rows, errors, assumptions):
             writer.writerows(rows)
         review = [row for row in rows if row["review_status"] == "needs review"]
         with open(out / "review_queue.csv", "w", newline="", encoding="utf-8-sig") as stream:
-            writer = csv.DictWriter(stream, fieldnames=["supplier", "sku", "name", "issues", "evidence"])
+            writer = csv.DictWriter(stream, fieldnames=["product_id", "supplier", "sku", "name", "issues", "evidence"])
             writer.writeheader()
             writer.writerows({key: row[key] for key in writer.fieldnames} for row in review)
     from openpyxl import Workbook

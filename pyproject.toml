@@ -12,6 +12,7 @@ models = ["torch>=2.6", "torchvision>=0.21", "transformers>=4.51,<5", "timm>=1.0
 
 [project.scripts]
 catalog-intel = "catalog_intel.cli:main"
+catalog-review = "catalog_intel.review_cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]

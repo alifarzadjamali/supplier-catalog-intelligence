@@ -1,0 +1,35 @@
+"""Create a correction file for explicit application on the next run."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from .review import apply_corrections
+from .core import FIELDS
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('products',type=Path,help='products.json from an extraction run')
+    parser.add_argument('--id',required=True,help='Product ID from review_queue.csv')
+    parser.add_argument('--field',required=True,choices=FIELDS)
+    parser.add_argument('--value',required=True)
+    parser.add_argument('--reviewer',required=True)
+    parser.add_argument('--reason',required=True)
+    parser.add_argument('-o','--output',type=Path,required=True,help='Correction JSON (existing entries preserved)')
+    args=parser.parse_args()
+    products=json.loads(args.products.read_text(encoding='utf-8'))
+    corrections=json.loads(args.output.read_text(encoding='utf-8')) if args.output.exists() else []
+    current=apply_corrections(products,corrections)
+    product=next((p for p in current if p['id']==args.id),None)
+    if product is None:
+        parser.error('Unknown product ID')
+    correction=dict(product_id=args.id,field=args.field,old=product['raw'][args.field],new=args.value,
+                    reviewer=args.reviewer,reason=args.reason,timestamp=datetime.now(timezone.utc).isoformat())
+    apply_corrections(current,[correction])
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(json.dumps(corrections+[correction],indent=2),encoding='utf-8')
+    print(f'Correction saved to {args.output}; apply with catalog-intel --corrections')
+
+
+if __name__=='__main__':
+    main()
