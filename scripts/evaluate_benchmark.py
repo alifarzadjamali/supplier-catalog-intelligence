@@ -3,7 +3,7 @@ import argparse
 import itertools
 import json
 import platform
-from importlib.metadata import version
+from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import pymupdf
 from PIL import Image
@@ -14,6 +14,13 @@ from catalog_intel.metrics import error_rate
 from catalog_intel.ocr import words, configure
 
 ROOT=Path(__file__).resolve().parents[1]
+
+
+def package_version(name):
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
 
 
 def run(models=False):
@@ -77,7 +84,7 @@ def run(models=False):
     arithmetic=compare([control],3,'GBP',{'GBP':1},'0.2')[0]
     assert arithmetic['delivered_total_target_currency']=='372.00' and arithmetic['units_ordered']==6
     report=dict(protocol='Source-document held-out extraction; first three labelled UCI rows only. Controls are reported separately.',
-                environment=dict(python=platform.python_version(),tesseract=configure(),packages={p:version(p) for p in ['PyMuPDF','Pillow','pytesseract','torch','transformers']}),
+                environment=dict(python=platform.python_version(),tesseract=configure(),packages={p:package_version(p) for p in ['PyMuPDF','Pillow','pytesseract','torch','transformers']}),
                 labels_sha256=sha256(ROOT/'benchmarks/labels.json'),extraction=extraction,ocr=ocr,
                 comparisons=dict(split='dev',correct=sum(p['expected']==p['predicted'] for p in pairs),count=len(pairs),pairs=pairs,limitation='Only insufficient-evidence negatives; no positive-pair precision/recall claim.'),
                 arithmetic_control=dict(passed=True,expected_total='372.00',expected_units=6),

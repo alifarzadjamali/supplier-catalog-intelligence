@@ -17,6 +17,8 @@ def main():
     parser.add_argument('--reason',required=True)
     parser.add_argument('-o','--output',type=Path,required=True,help='Correction JSON (existing entries preserved)')
     args=parser.parse_args()
+    if args.output.resolve()==args.products.resolve():
+        parser.error('Correction output must differ from source products')
     products=json.loads(args.products.read_text(encoding='utf-8'))
     corrections=json.loads(args.output.read_text(encoding='utf-8')) if args.output.exists() else []
     current=apply_corrections(products,corrections)

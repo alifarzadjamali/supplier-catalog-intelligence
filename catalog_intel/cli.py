@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .core import compare, ingest, inventory, write_report
+from .core import compare, decimal, ingest, inventory, write_report
 
 
 def run(config_path, output, corrections=None):
@@ -29,17 +29,12 @@ def run(config_path, output, corrections=None):
                 elif "image reference missing or outside project" not in product["issues"]:
                     product["issues"].append("image reference missing or outside project")
     assumptions = config["comparison"]
-    if int(assumptions["quantity"]) <= 0:
-        raise ValueError("Quantity must be positive")
-    if not 0 <= float(assumptions["tax_rate"]) <= 1:
-        raise ValueError("Tax rate must be between 0 and 1")
+    quantity = decimal(assumptions["quantity"])
+    if quantity is None or quantity <= 0 or quantity != int(quantity) or isinstance(assumptions["quantity"], bool):
+        raise ValueError("Quantity must be a positive integer")
     rates = assumptions["rates_to_target"]
-    if any(float(rate) <= 0 for rate in rates.values()):
-        raise ValueError("Exchange rates must be positive")
     target = assumptions["target_currency"]
-    if target not in rates or str(rates[target]) != "1":
-        raise ValueError("Target currency needs a rate of 1")
-    rows = compare(products, int(assumptions["quantity"]), target, rates, assumptions["tax_rate"])
+    rows = compare(products, int(quantity), target, rates, assumptions["tax_rate"])
     write_report(Path(output), rows, manifest, errors, assumptions)
     (Path(output) / "products.json").write_text(json.dumps(products, indent=2), encoding="utf-8")
     print(f"Wrote {len(rows)} options to {output}; {len(errors)} file errors")

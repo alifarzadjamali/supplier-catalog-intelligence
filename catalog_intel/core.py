@@ -43,7 +43,9 @@ def text(value):
 
 
 def decimal(value):
-    cleaned = re.sub(r"[£$€,\s]", "", text(value))
+    cleaned = re.sub(r"[£$€,]", "", text(value)).strip()
+    if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)", cleaned):
+        return None
     try:
         result = Decimal(cleaned)
         return result if result.is_finite() else None
@@ -304,16 +306,15 @@ def write_report(out, rows, inventory_rows, errors, assumptions):
     (out / "manifest.json").write_text(json.dumps(inventory_rows, indent=2), encoding="utf-8")
     (out / "assumptions.json").write_text(json.dumps(assumptions, indent=2), encoding="utf-8")
     (out / "ingestion_errors.json").write_text(json.dumps(errors, indent=2), encoding="utf-8")
-    if rows:
-        with open(out / "comparison.csv", "w", newline="", encoding="utf-8-sig") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
-        review = [row for row in rows if row["review_status"] == "needs review"]
-        with open(out / "review_queue.csv", "w", newline="", encoding="utf-8-sig") as stream:
-            writer = csv.DictWriter(stream, fieldnames=["product_id", "supplier", "sku", "name", "issues", "evidence"])
-            writer.writeheader()
-            writer.writerows({key: row[key] for key in writer.fieldnames} for row in review)
+    with open(out / "comparison.csv", "w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["product_id", "supplier", "sku", "name"])
+        writer.writeheader()
+        writer.writerows(rows)
+    review = [row for row in rows if row["review_status"] == "needs review"]
+    with open(out / "review_queue.csv", "w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.DictWriter(stream, fieldnames=["product_id", "supplier", "sku", "name", "issues", "evidence"])
+        writer.writeheader()
+        writer.writerows({key: row[key] for key in writer.fieldnames} for row in review)
     from openpyxl import Workbook
     book = Workbook()
     sheet = book.active

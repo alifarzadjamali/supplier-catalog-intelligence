@@ -14,13 +14,14 @@ from catalog_intel.metrics import regions
 
 ROOT=Path(__file__).resolve().parents[1]
 MODEL="microsoft/table-transformer-detection"
+REVISION="2357cbe2b5a5d1c03e54f32764f06058933b65ab"
 
 
 def run(split='dev'):
     import torch
     from transformers import AutoImageProcessor, TableTransformerForObjectDetection
-    processor=AutoImageProcessor.from_pretrained(MODEL, use_fast=False)
-    model, loading=TableTransformerForObjectDetection.from_pretrained(MODEL, use_pretrained_backbone=False, output_loading_info=True)
+    processor=AutoImageProcessor.from_pretrained(MODEL, revision=REVISION, use_fast=False)
+    model, loading=TableTransformerForObjectDetection.from_pretrained(MODEL, revision=REVISION, use_pretrained_backbone=False, output_loading_info=True)
     model.eval()
     if loading['missing_keys'] or loading['mismatched_keys']:
         raise RuntimeError(f'Incomplete model checkpoint: {loading}')

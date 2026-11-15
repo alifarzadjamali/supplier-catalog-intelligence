@@ -3,8 +3,18 @@ from .core import norm_key, record
 
 
 def pdf_tables(page, rel, supplier):
+    words = page.get_text('words', sort=True)
     for table in page.find_tables().tables:
-        rows = table.extract()
+        # Keep complete PDF words: some table engines detach decimal points
+        # from prices while reordering individual glyphs inside a cell.
+        rows = []
+        for row in table.rows:
+            values = []
+            for cell in row.cells:
+                selected = [w for w in words if cell and cell[0] <= (w[0]+w[2])/2 < cell[2]
+                            and cell[1] <= (w[1]+w[3])/2 < cell[3]]
+                values.append(' '.join(w[4] for w in selected))
+            rows.append(values)
         if not rows:
             continue
         keys = [norm_key(value) for value in rows[0]]

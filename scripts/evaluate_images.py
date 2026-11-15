@@ -6,6 +6,7 @@ from catalog_intel.images import pixel_embedding
 
 ROOT=Path(__file__).resolve().parents[1]
 MODEL='openai/clip-vit-base-patch32'
+REVISION='3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268'
 
 
 def run():
@@ -15,8 +16,8 @@ def run():
     crops=json.loads((ROOT/'private/benchmark/crops.json').read_text())
     gallery=[Image.open(c['path']).convert('RGB') for c in crops]
     queries=[ImageEnhance.Contrast(im.resize((max(1,im.width//2),max(1,im.height//2)))).enhance(0.75) for im in gallery]
-    processor=CLIPProcessor.from_pretrained(MODEL)
-    model=CLIPModel.from_pretrained(MODEL).eval()
+    processor=CLIPProcessor.from_pretrained(MODEL,revision=REVISION,use_fast=False)
+    model=CLIPModel.from_pretrained(MODEL,revision=REVISION).eval()
     with torch.inference_mode():
         vectors=model.get_image_features(**processor(images=gallery+queries,return_tensors='pt'))
         vectors=vectors/vectors.norm(dim=-1,keepdim=True)

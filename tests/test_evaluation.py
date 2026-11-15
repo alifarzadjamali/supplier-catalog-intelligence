@@ -1,0 +1,39 @@
+import copy
+import json
+from pathlib import Path
+import pytest
+from catalog_intel.benchmark import load_labels
+from catalog_intel.metrics import error_rate, regions
+from catalog_intel.images import suggest_link
+
+
+def test_errors_and_one_to_one_regions():
+    assert error_rate('oak chair','oak chairs')['rate']==0.5
+    assert error_rate('','anything')['rate'] is None
+    result=regions([[0,0,10,10]],[[0,0,10,10],[0,0,10,10]])
+    assert (result['tp'],result['fp'],result['fn'])==(1,1,0)
+    assert regions([],[])['f1'] is None
+
+
+def test_image_links_abstain_on_ambiguity():
+    box=[0,0,100,100]
+    assert suggest_link(box,[dict(id='a',bbox=[0,110,100,130])])['product_id']=='a'
+    assert suggest_link(box,[dict(id='a',bbox=[0,110,100,130]),dict(id='b',bbox=[0,112,100,135])]) is None
+    assert suggest_link(box,[dict(id='a',bbox=[200,110,300,130])]) is None
+
+
+@pytest.mark.parametrize('change',['split','path','hash','product'])
+def test_label_validation(tmp_path,change):
+    data=load_labels(Path(__file__).resolve().parents[1]/'benchmarks/labels.json')
+    if change=='split':
+        doc=copy.deepcopy(data['documents'][0]); doc.update(id='duplicate',split='test')
+        data['documents'].append(doc)
+    elif change=='path':
+        data['documents'][0]['path']='../secret.pdf'
+    elif change=='hash':
+        data['documents'][0]['sha256']='invalid'
+    else:
+        data['documents'][0]['products'].append(data['documents'][0]['products'][0])
+    path=tmp_path/'labels.json'; path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        load_labels(path)
