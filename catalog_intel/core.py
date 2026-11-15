@@ -171,6 +171,8 @@ def read_pdf(path, rel, supplier):
             if not lines:
                 try:
                     import pytesseract
+                    from .ocr import configure
+                    configure()
                     from PIL import Image
                     import io
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
@@ -193,8 +195,10 @@ def read_pdf(path, rel, supplier):
 def read_image(path, rel, supplier):
     try:
         import pytesseract
-        from PIL import Image, ImageOps, ImageFilter
-        image = ImageOps.autocontrast(Image.open(path).convert("L")).filter(ImageFilter.MedianFilter(3))
+        from PIL import Image
+        from .ocr import configure
+        configure()
+        image = Image.open(path).convert("RGB")
         data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT)
         lines = defaultdict(list)
         for i, word in enumerate(data["text"]):

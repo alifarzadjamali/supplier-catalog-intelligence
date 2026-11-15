@@ -44,5 +44,31 @@ def words(image, psm=6):
     return result
 
 
+def preprocess(image, mode):
+    from PIL import Image, ImageFilter, ImageOps
+    gray = image.convert("L")
+    if mode == "contrast":
+        return ImageOps.autocontrast(gray)
+    if mode == "denoise":
+        return gray.filter(ImageFilter.MedianFilter(3))
+    if mode == "deskew":
+        import cv2
+        import numpy as np
+        array = np.array(gray)
+        # Search only small angles; maximize horizontal ink projection concentration.
+        best, score = array, -1
+        for angle in np.linspace(-3, 3, 25):
+            matrix = cv2.getRotationMatrix2D((array.shape[1]/2,array.shape[0]/2),float(angle),1)
+            rotated = cv2.warpAffine(array,matrix,(array.shape[1],array.shape[0]),borderValue=255)
+            ink = rotated < cv2.threshold(rotated,0,255,cv2.THRESH_BINARY+cv2.THRESH_OTSU)[0]
+            candidate = float(np.var(ink.sum(axis=1)))
+            if candidate > score:
+                best, score = rotated, candidate
+        return Image.fromarray(best)
+    if mode == "raw":
+        return image
+    raise ValueError(f"Unknown preprocessing mode: {mode}")
+
+
 if __name__ == "__main__":
     print(f"Tesseract {configure()}")
