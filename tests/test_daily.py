@@ -106,3 +106,21 @@ def test_unrelated_correction_preserves_missing_image_warning():
     product["issues"].append("image reference missing or outside project")
     correction = dict(product_id="p1", field="name", old="Chair", new="Table", reviewer="Alice", reason="Verified", timestamp="2026-11-28T12:00:00+00:00")
     assert "image reference missing or outside project" in apply_corrections([product], [correction])[0]["issues"]
+
+from catalog_intel.metrics import iou, regions
+
+@pytest.mark.parametrize("box", [[2, 0, 1, 1], [0, 0, 0, 1], [0, 0, float("nan"), 1], [0, 1, 2]])
+def test_invalid_region_geometry_rejected_even_without_predictions(box):
+    with pytest.raises(ValueError):
+        regions([box], [])
+    with pytest.raises(ValueError):
+        iou(box, [0, 0, 1, 1])
+
+@pytest.mark.parametrize("threshold", [0, -1, 1.1, float("nan"), float("inf")])
+def test_invalid_region_threshold_rejected(threshold):
+    with pytest.raises(ValueError, match="threshold"):
+        regions([], [], threshold)
+
+def test_disjoint_regions_do_not_match():
+    result = regions([[0, 0, 1, 1]], [[2, 2, 3, 3]])
+    assert result["tp"] == 0 and result["fp"] == result["fn"] == 1

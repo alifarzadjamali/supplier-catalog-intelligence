@@ -1,4 +1,5 @@
 """Small deterministic metrics; empty denominators are unknown, not perfect."""
+import math
 import re
 import unicodedata
 
@@ -27,13 +28,25 @@ def precision_recall(tp, fp, fn):
                 recall=tp/(tp+fn) if tp+fn else None, f1=2*tp/(2*tp+fp+fn) if 2*tp+fp+fn else None)
 
 
+def validate_box(box):
+    if (len(box) != 4 or any(not math.isfinite(v) for v in box)
+            or box[0] >= box[2] or box[1] >= box[3]):
+        raise ValueError("Region boxes require finite coordinates and positive area")
+
+
 def iou(a, b):
+    validate_box(a)
+    validate_box(b)
     intersection = max(0, min(a[2], b[2])-max(a[0], b[0])) * max(0, min(a[3], b[3])-max(a[1], b[1]))
     union = (a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-intersection
     return intersection/union if union > 0 else 0
 
 
 def regions(expected, predicted, threshold=0.5):
+    if not math.isfinite(threshold) or not 0 < threshold <= 1:
+        raise ValueError("Region threshold must be greater than zero and at most one")
+    for box in (*expected, *predicted):
+        validate_box(box)
     candidates = sorted(((iou(a,b), i,j) for i,a in enumerate(expected) for j,b in enumerate(predicted)), reverse=True)
     used_a, used_b = set(), set()
     for score, i, j in candidates:
