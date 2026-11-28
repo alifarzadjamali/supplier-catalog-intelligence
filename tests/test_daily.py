@@ -56,3 +56,14 @@ def test_csv_wrong_width_is_not_silently_truncated(tmp_path, row):
     path.write_text("sku,name\n" + row + "\n")
     with pytest.raises(ValueError, match="CSV row 2"):
         list(read_csv(path, path.name, "A"))
+
+from catalog_intel.core import ingest
+
+def test_ingest_rejects_outside_source(tmp_path):
+    outside = tmp_path / "outside.csv"
+    outside.write_text("sku,name\nA,Chair\n")
+    root = tmp_path / "project"
+    root.mkdir()
+    products, errors = ingest(root, [dict(supplier="A", files=[dict(path="../outside.csv")])])
+    assert products == []
+    assert "outside project" in errors[0]

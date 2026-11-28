@@ -251,6 +251,9 @@ def ingest(root, sources):
                 continue
             try:
                 start_count = len(products)
+                path = path.resolve()
+                if not path.is_relative_to(root.resolve()):
+                    raise ValueError("Source is outside project")
                 source_hash = sha256(path)
                 for product in reader(path, rel, source["supplier"]):
                     image_ref = product["raw"]["image"]
