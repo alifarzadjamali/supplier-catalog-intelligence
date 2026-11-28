@@ -9,3 +9,13 @@ def test_malformed_money_is_unknown(value):
 @pytest.mark.parametrize("value", ["\u00a31,234.50", "$1,234.50", "1234.50"])
 def test_grouped_money(value):
     assert decimal(value) == Decimal("1234.50")
+
+from catalog_intel.core import compare, record
+
+def item(**changes):
+    raw = dict(sku="A", name="Chair", pack_size="1", moq="1", unit_price="10", currency="GBP", delivery_charge="0", lead_time_days="1")
+    return record("Supplier", "a.csv", {**raw, **changes}, {}, "test")
+
+def test_validated_numeric_values_are_used_in_calculation():
+    row = compare([item(currency="USD")], 1, "GBP", {"GBP": 1, "USD": "1,000"}, "0")
+    assert row[0]["delivered_total_target_currency"] == "10000.00"

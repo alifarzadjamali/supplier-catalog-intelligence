@@ -291,9 +291,9 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             packs = (ordered + pack - 1) // pack if pack else None
             units = packs * pack if packs else None
             subtotal = price * packs if price is not None and packs else None
-            rate = Decimal(str(rates.get(raw["currency"]))) if raw["currency"] in rates else None
+            rate = decimal(rates[raw["currency"]]) if raw["currency"] in rates else None
             shipping = Decimal(norm["delivery_charge"]) if norm["delivery_charge"] else None
-            total = (subtotal + shipping) * (1 + Decimal(str(tax_rate))) * rate if subtotal is not None and shipping is not None and rate is not None else None
+            total = (subtotal + shipping) * (1 + tax) * rate if subtotal is not None and shipping is not None and rate is not None else None
             if raw["delivery_condition"].strip().casefold() not in {"", "per order"}:
                 product["issues"].append("delivery condition unresolved")
                 total = None
