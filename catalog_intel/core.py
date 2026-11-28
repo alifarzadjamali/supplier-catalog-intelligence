@@ -43,9 +43,11 @@ def text(value):
 
 
 def decimal(value):
-    cleaned = re.sub(r"[£$€,]", "", text(value)).strip()
-    if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)", cleaned):
+    cleaned = text(value)
+    cleaned = re.sub(r"^[\u00a3$\u20ac]\s*", "", cleaned)
+    if not re.fullmatch(r"[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?|[+-]?\.\d+", cleaned):
         return None
+    cleaned = cleaned.replace(",", "")
     try:
         result = Decimal(cleaned)
         return result if result.is_finite() else None
