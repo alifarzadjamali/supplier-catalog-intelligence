@@ -74,3 +74,17 @@ def test_failed_file_does_not_leave_partial_products(tmp_path):
     products, errors = ingest(tmp_path, [dict(supplier="A", files=[dict(path="good.csv"), dict(path="bad.csv")])])
     assert [p["raw"]["sku"] for p in products] == ["C"]
     assert len(errors) == 1
+
+from catalog_intel.core import write_report
+
+def test_excel_supplier_text_is_not_a_formula(tmp_path):
+    from openpyxl import load_workbook
+    rows = compare([item(name="=1+1", sku="#N/A")], 1, "GBP", {"GBP": 1}, 0)
+    write_report(tmp_path, rows, [], [], {})
+    book = load_workbook(tmp_path / "comparison.xlsx")
+    try:
+        cells = {cell.value: cell.data_type for cell in book.active[2]}
+        assert cells["=1+1"] == "s"
+        assert cells["#N/A"] == "s"
+    finally:
+        book.close()

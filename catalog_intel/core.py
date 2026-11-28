@@ -339,6 +339,9 @@ def write_report(out, rows, inventory_rows, errors, assumptions):
         sheet.append(list(rows[0]))
         for row in rows:
             sheet.append(list(row.values()))
+            for cell in sheet[sheet.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"
         sheet.freeze_panes = "A2"
         sheet.auto_filter.ref = sheet.dimensions
     book.save(out / "comparison.xlsx")
