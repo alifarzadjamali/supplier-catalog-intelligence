@@ -142,7 +142,7 @@ def read_csv(path, rel, supplier):
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
         except csv.Error:
             dialect = csv.excel
-        reader = csv.reader(stream, dialect)
+        reader = csv.reader(stream, dialect, strict=True)
         headers = next(reader, None)
         if not headers:
             return
@@ -150,6 +150,8 @@ def read_csv(path, rel, supplier):
         for row_number, row in enumerate(reader, 2):
             if not any(text(cell) for cell in row):
                 continue
+            if len(row) != len(keys):
+                raise ValueError(f"CSV row {row_number} has {len(row)} cells; expected {len(keys)}")
             values = dict(zip(keys, row))
             locations = {key: f"row {row_number}, column {i + 1}" for i, key in enumerate(keys)}
             result = record(supplier, rel, values, locations, "csv cell")

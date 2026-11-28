@@ -49,3 +49,10 @@ def test_duplicate_alias_headers_rejected(tmp_path, extension):
         reader = read_xlsx
     with pytest.raises(ValueError, match="headers"):
         list(reader(path, path.name, "A"))
+
+@pytest.mark.parametrize("row", ["A,Chair,extra", "A"])
+def test_csv_wrong_width_is_not_silently_truncated(tmp_path, row):
+    path = tmp_path / "input.csv"
+    path.write_text("sku,name\n" + row + "\n")
+    with pytest.raises(ValueError, match="CSV row 2"):
+        list(read_csv(path, path.name, "A"))
