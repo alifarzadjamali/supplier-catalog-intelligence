@@ -40,6 +40,10 @@ def apply_corrections(products, corrections):
         rebuilt=record(product['supplier'],'',values,{},'human correction')
         if rebuilt is None:
             raise ValueError('Correction removes product identity')
+        image_issue = 'image reference missing or outside project' in product['issues']
         product.update(raw=rebuilt['raw'],normalized=rebuilt['normalized'],issues=rebuilt['issues'],evidence=evidence)
-        product.pop('image_sha256',None)
+        if field == 'image':
+            product.pop('image_sha256',None)
+        elif image_issue:
+            product['issues'].append('image reference missing or outside project')
     return output

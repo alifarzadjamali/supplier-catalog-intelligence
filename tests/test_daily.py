@@ -88,3 +88,21 @@ def test_excel_supplier_text_is_not_a_formula(tmp_path):
         assert cells["#N/A"] == "s"
     finally:
         book.close()
+
+from catalog_intel.review import apply_corrections
+
+@pytest.mark.parametrize("field", ["name", "image"])
+def test_corrections_invalidate_only_changed_image(field):
+    product = item(image="photo.png")
+    product.update(id="p1", image_sha256="verified")
+    correction = dict(product_id="p1", field=field, old=product["raw"][field], new="replacement", reviewer="Alice", reason="Verified", timestamp="2026-11-28T12:00:00+00:00")
+    result = apply_corrections([product], [correction])[0]
+    assert (result.get("image_sha256") == "verified") == (field != "image")
+    assert product["image_sha256"] == "verified"
+
+def test_unrelated_correction_preserves_missing_image_warning():
+    product = item(image="missing.png")
+    product.update(id="p1")
+    product["issues"].append("image reference missing or outside project")
+    correction = dict(product_id="p1", field="name", old="Chair", new="Table", reviewer="Alice", reason="Verified", timestamp="2026-11-28T12:00:00+00:00")
+    assert "image reference missing or outside project" in apply_corrections([product], [correction])[0]["issues"]
