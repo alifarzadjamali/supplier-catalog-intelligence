@@ -269,6 +269,7 @@ def ingest(root, sources):
                 if len(products) == start_count:
                     errors.append(f"{rel}: no supported product rows found; manual review required")
             except Exception as exc:
+                del products[start_count:]
                 errors.append(f"{rel}: {exc}")
     return products, errors
 

@@ -67,3 +67,10 @@ def test_ingest_rejects_outside_source(tmp_path):
     products, errors = ingest(root, [dict(supplier="A", files=[dict(path="../outside.csv")])])
     assert products == []
     assert "outside project" in errors[0]
+
+def test_failed_file_does_not_leave_partial_products(tmp_path):
+    (tmp_path / "bad.csv").write_text("sku,name\nA,Chair\nB,Chair,extra\n")
+    (tmp_path / "good.csv").write_text("sku,name\nC,Table\n")
+    products, errors = ingest(tmp_path, [dict(supplier="A", files=[dict(path="good.csv"), dict(path="bad.csv")])])
+    assert [p["raw"]["sku"] for p in products] == ["C"]
+    assert len(errors) == 1
