@@ -126,6 +126,14 @@ def record(supplier, path, values, locations, method):
     return {"supplier": supplier, "raw": raw, "evidence": evidence, "issues": issues, "normalized": {"unit_price": str(price) if price is not None and price >= 0 else None, "pack_size": int(pack) if pack and pack > 0 and pack == int(pack) else None, "moq": int(moq) if moq and moq > 0 and moq == int(moq) else None, "delivery_charge": str(shipping) if shipping is not None and shipping >= 0 else None, "lead_min_days": lead[0] if lead else None, "lead_max_days": lead[1] if lead else None}}
 
 
+def header_keys(headers):
+    keys = [norm_key(value) for value in headers]
+    populated = [key for key in keys if key]
+    if len(populated) != len(set(populated)):
+        raise ValueError("Duplicate or aliased column headers")
+    return keys
+
+
 def read_csv(path, rel, supplier):
     with open(path, newline="", encoding="utf-8-sig") as stream:
         sample = stream.read(4096)
@@ -138,7 +146,7 @@ def read_csv(path, rel, supplier):
         headers = next(reader, None)
         if not headers:
             return
-        keys = [norm_key(h) for h in headers]
+        keys = header_keys(headers)
         for row_number, row in enumerate(reader, 2):
             if not any(text(cell) for cell in row):
                 continue
@@ -158,7 +166,7 @@ def read_xlsx(path, rel, supplier):
             header = next(rows, None)
             if not header:
                 continue
-            keys = [norm_key(c.value) for c in header]
+            keys = header_keys(c.value for c in header)
             for cells in rows:
                 values = dict(zip(keys, [c.value for c in cells]))
                 locations = {key: f"{sheet.title}!{cell.coordinate}" for key, cell in zip(keys, cells)}

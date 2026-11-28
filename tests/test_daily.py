@@ -31,3 +31,21 @@ def test_null_specification_is_missing(field):
 def test_numeric_dimensions_can_be_matched():
     raw = dict(category="chair", material="oak", finish="plain", dimensions=120, variant="a", pack_size=1)
     assert specification_key(raw) == specification_key({**raw, "dimensions": "120", "pack_size": "1"})
+
+from catalog_intel.core import read_csv, read_xlsx
+
+@pytest.mark.parametrize("extension", ["csv", "xlsx"])
+def test_duplicate_alias_headers_rejected(tmp_path, extension):
+    path = tmp_path / ("input." + extension)
+    if extension == "csv":
+        path.write_text("sku,price,unit_price\nA,10,20\n")
+        reader = read_csv
+    else:
+        from openpyxl import Workbook
+        book = Workbook()
+        book.active.append(["sku", "price", "unit_price"])
+        book.active.append(["A", 10, 20])
+        book.save(path)
+        reader = read_xlsx
+    with pytest.raises(ValueError, match="headers"):
+        list(reader(path, path.name, "A"))
