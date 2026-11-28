@@ -1,11 +1,11 @@
 """Specification gates apply before any image candidate may be suggested."""
-from .core import decimal, match_value
+from .core import decimal, match_value, text
 
 SPEC_FIELDS=('category','material','finish','dimensions','variant','pack_size')
 
 
 def specification_key(raw):
-    if any(not str(raw.get(field,'')).strip() for field in SPEC_FIELDS):
+    if any(not text(raw.get(field)) for field in SPEC_FIELDS):
         return None
     pack=decimal(raw['pack_size'])
     if pack is None or pack <= 0 or pack != int(pack):

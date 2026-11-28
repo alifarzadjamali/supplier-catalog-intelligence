@@ -19,3 +19,11 @@ def item(**changes):
 def test_validated_numeric_values_are_used_in_calculation():
     row = compare([item(currency="USD")], 1, "GBP", {"GBP": 1, "USD": "1,000"}, "0")
     assert row[0]["delivered_total_target_currency"] == "10000.00"
+
+from catalog_intel.matching import specification_key
+
+@pytest.mark.parametrize("field", ["category", "material", "finish", "dimensions", "variant", "pack_size"])
+def test_null_specification_is_missing(field):
+    raw = dict(category="chair", material="oak", finish="plain", dimensions="1x2", variant="a", pack_size="1")
+    raw[field] = None
+    assert specification_key(raw) is None
