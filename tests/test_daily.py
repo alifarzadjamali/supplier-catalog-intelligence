@@ -27,3 +27,7 @@ def test_null_specification_is_missing(field):
     raw = dict(category="chair", material="oak", finish="plain", dimensions="1x2", variant="a", pack_size="1")
     raw[field] = None
     assert specification_key(raw) is None
+
+def test_numeric_dimensions_can_be_matched():
+    raw = dict(category="chair", material="oak", finish="plain", dimensions=120, variant="a", pack_size=1)
+    assert specification_key(raw) == specification_key({**raw, "dimensions": "120", "pack_size": "1"})

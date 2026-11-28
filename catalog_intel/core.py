@@ -83,7 +83,7 @@ def lead_days(value):
 
 
 def match_value(field, value):
-    value = value.casefold().strip()
+    value = text(value).casefold().strip()
     if field == "dimensions":
         value = re.sub(r"\s+", "", value.replace("×", "x"))
     else:
