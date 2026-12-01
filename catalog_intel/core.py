@@ -248,6 +248,20 @@ def read_image(path, rel, supplier):
         raise RuntimeError(f"OCR unavailable for {rel}: install pytesseract and the Tesseract executable") from exc
 
 
+def verify_image(product, root):
+    issue = "image reference missing or outside project"
+    product.pop("image_sha256", None)
+    if issue in product["issues"]:
+        product["issues"].remove(issue)
+    reference = product["raw"]["image"]
+    if reference:
+        path = (root / reference).resolve()
+        if path.is_relative_to(root.resolve()) and path.is_file():
+            product["image_sha256"] = sha256(path)
+        else:
+            product["issues"].append(issue)
+
+
 def ingest(root, sources):
     products, errors = [], []
     readers = {".csv": read_csv, ".xlsx": read_xlsx, ".pdf": read_pdf, ".png": read_image, ".jpg": read_image, ".jpeg": read_image}
@@ -266,13 +280,7 @@ def ingest(root, sources):
                     raise ValueError("Source is outside project")
                 source_hash = sha256(path)
                 for product in reader(path, rel, source["supplier"]):
-                    image_ref = product["raw"]["image"]
-                    if image_ref:
-                        image_path = (root / image_ref).resolve()
-                        if not image_path.is_file() or not image_path.is_relative_to(root.resolve()):
-                            product["issues"].append("image reference missing or outside project")
-                        else:
-                            product["image_sha256"] = sha256(image_path)
+                    verify_image(product, root)
                     products.append(product)
                     from .review import product_id
                     product["id"] = product_id(product, source_hash)
