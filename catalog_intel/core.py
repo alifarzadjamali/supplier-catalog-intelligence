@@ -147,7 +147,11 @@ def read_csv(path, rel, supplier):
         if not headers:
             return
         keys = header_keys(headers)
-        for row_number, row in enumerate(reader, 2):
+        while True:
+            row_number = reader.line_num + 1
+            row = next(reader, None)
+            if row is None:
+                break
             if not any(text(cell) for cell in row):
                 continue
             if len(row) != len(keys):
