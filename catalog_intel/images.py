@@ -1,5 +1,5 @@
 """Page image provenance and conservative geometry-based link suggestions."""
-import hashlib
+import math
 from pathlib import Path
 
 
@@ -21,7 +21,9 @@ def crop_page(pdf_path, page_number, bbox, scale, output):
     import pymupdf
     from PIL import Image
     from .core import sha256
-    if scale <= 0 or len(bbox)!=4 or not (0 <= bbox[0] < bbox[2] and 0 <= bbox[1] < bbox[3]):
+    from .metrics import validate_box
+    validate_box(bbox)
+    if not math.isfinite(scale) or scale <= 0 or bbox[0] < 0 or bbox[1] < 0:
         raise ValueError('Invalid crop geometry')
     output = Path(output)
     if output.resolve() == Path(pdf_path).resolve() or (
