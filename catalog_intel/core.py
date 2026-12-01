@@ -67,7 +67,10 @@ def labelled_row(line):
     for part in line.split("|")[1:]:
         if "=" in part:
             key, value = part.split("=", 1)
-            values[norm_key(key)] = value.strip()
+            key = norm_key(key)
+            if key in values and key in FIELDS:
+                raise ValueError(f"Duplicate labelled product field: {key}")
+            values[key] = value.strip()
     return values
 
 
