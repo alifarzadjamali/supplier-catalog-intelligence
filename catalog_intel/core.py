@@ -311,8 +311,8 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             raw, norm = product["raw"], product["normalized"]
             price = Decimal(norm["unit_price"]) if norm["unit_price"] else None
             pack, moq = norm["pack_size"], norm["moq"]
-            ordered = max(quantity, moq or quantity)
-            packs = (ordered + pack - 1) // pack if pack else None
+            ordered = max(quantity, moq) if moq is not None else None
+            packs = (ordered + pack - 1) // pack if pack and ordered is not None else None
             units = packs * pack if packs else None
             subtotal = price * packs if price is not None and packs else None
             rate = decimal(rates[raw["currency"]]) if raw["currency"] in rates else None
