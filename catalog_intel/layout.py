@@ -1,5 +1,5 @@
 """PDF table baseline and inspectable page geometry; no learned default."""
-from .core import norm_key, record
+from .core import header_keys, norm_key, record
 
 
 def pdf_tables(page, rel, supplier):
@@ -20,6 +20,7 @@ def pdf_tables(page, rel, supplier):
         keys = [norm_key(value) for value in rows[0]]
         if not ({"sku", "name"} & set(keys)):
             continue
+        keys = header_keys(rows[0])
         for row_index, values in enumerate(rows[1:], 1):
             locations = {key: f"page {page.number+1}, table {tuple(table.bbox)}, row {row_index+1}, column {i+1}"
                          for i,key in enumerate(keys)}
