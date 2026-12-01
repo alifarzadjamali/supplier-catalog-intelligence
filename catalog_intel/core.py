@@ -136,7 +136,7 @@ def header_keys(headers):
 
 def read_csv(path, rel, supplier):
     with open(path, newline="", encoding="utf-8-sig") as stream:
-        sample = stream.read(4096)
+        sample = stream.readline()
         stream.seek(0)
         try:
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
