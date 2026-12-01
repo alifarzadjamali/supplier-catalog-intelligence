@@ -330,6 +330,11 @@ def compare(products, quantity, target_currency, rates, tax_rate):
     return rows
 
 
+REPORT_FILES = (
+    "manifest.json", "assumptions.json", "ingestion_errors.json", "comparison.csv",
+    "review_queue.csv", "comparison.xlsx", "summary.md", "products.json",
+)
+
 COMPARISON_COLUMNS = [
     "product_id", "group", "match_reason", "confidence", "supplier", *FIELDS,
     "image_sha256", "quantity_requested", "price_per_unit_source_currency",

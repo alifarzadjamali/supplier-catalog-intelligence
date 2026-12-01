@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .core import compare, decimal, ingest, inventory, write_report
+from .core import REPORT_FILES, compare, decimal, ingest, inventory, write_report
 
 
 def run(config_path, output, corrections=None):
@@ -35,7 +35,19 @@ def run(config_path, output, corrections=None):
     rates = assumptions["rates_to_target"]
     target = assumptions["target_currency"]
     rows = compare(products, int(quantity), target, rates, assumptions["tax_rate"])
-    write_report(Path(output), rows, manifest, errors, assumptions)
+    output = Path(output)
+    inputs = [config_path, *(root / entry["path"] for entry in manifest)]
+    if corrections:
+        inputs.append(Path(corrections))
+    inputs.extend(root / product["raw"]["image"] for product in products if product["raw"]["image"])
+    resolved_inputs = {path.resolve() for path in inputs}
+    for name in REPORT_FILES:
+        destination = output / name
+        if destination.resolve() in resolved_inputs or (
+            destination.exists() and any(path.is_file() and destination.samefile(path) for path in resolved_inputs)
+        ):
+            raise ValueError(f"Report would overwrite an input: {destination}")
+    write_report(output, rows, manifest, errors, assumptions)
     (Path(output) / "products.json").write_text(json.dumps(products, indent=2), encoding="utf-8")
     print(f"Wrote {len(rows)} options to {output}; {len(errors)} file errors")
     return 1 if errors else 0
