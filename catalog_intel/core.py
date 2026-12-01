@@ -171,7 +171,10 @@ def read_xlsx(path, rel, supplier):
             keys = header_keys(c.value for c in header)
             for cells in rows:
                 values = dict(zip(keys, [c.value for c in cells]))
-                locations = {key: f"{sheet.title}!{cell.coordinate}" for key, cell in zip(keys, cells)}
+                locations = {
+                    key: f"{sheet.title}!{cell.coordinate}"
+                    for key, cell in zip(keys, cells) if cell.value is not None
+                }
                 result = record(supplier, rel, values, locations, "xlsx cell")
                 if result:
                     yield result
