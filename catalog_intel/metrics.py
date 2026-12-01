@@ -2,6 +2,7 @@
 import math
 import re
 import unicodedata
+from collections import deque
 
 
 def tokens(value):
@@ -50,9 +51,27 @@ def regions(expected, predicted, threshold=0.5):
         raise ValueError("Region threshold must be greater than zero and at most one")
     for box in (*expected, *predicted):
         validate_box(box)
-    candidates = sorted(((iou(a,b), i,j) for i,a in enumerate(expected) for j,b in enumerate(predicted)), reverse=True)
-    used_a, used_b = set(), set()
-    for score, i, j in candidates:
-        if score >= threshold and i not in used_a and j not in used_b:
-            used_a.add(i); used_b.add(j)
-    return precision_recall(len(used_a), len(predicted)-len(used_b), len(expected)-len(used_a))
+    eligible = [
+        [j for j, box in enumerate(predicted) if iou(reference, box) >= threshold]
+        for reference in expected
+    ]
+    owners = {}
+    for start in range(len(expected)):
+        queue = deque([start])
+        incoming = {start: (None, None)}
+        while queue:
+            reference = queue.popleft()
+            for candidate in eligible[reference]:
+                if candidate not in owners:
+                    # Reverse the alternating path to add one match.
+                    while candidate is not None:
+                        owners[candidate] = reference
+                        candidate, reference = incoming[reference]
+                    queue.clear()
+                    break
+                owner = owners[candidate]
+                if owner not in incoming:
+                    incoming[owner] = candidate, reference
+                    queue.append(owner)
+    matches = len(owners)
+    return precision_recall(matches, len(predicted) - matches, len(expected) - matches)

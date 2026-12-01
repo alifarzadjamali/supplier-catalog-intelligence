@@ -121,6 +121,12 @@ def test_invalid_region_threshold_rejected(threshold):
     with pytest.raises(ValueError, match="threshold"):
         regions([], [], threshold)
 
+def test_regions_can_reassign_a_prediction_to_find_two_matches():
+    expected = [[0, 0, 10, 10], [4, 0, 14, 10]]
+    predicted = [[0, 0, 10, 10], [-3, 0, 7, 10]]
+    assert regions(expected, predicted, threshold=0.4)["tp"] == 2
+
+
 def test_disjoint_regions_do_not_match():
     result = regions([[0, 0, 1, 1]], [[2, 2, 3, 3]])
     assert result["tp"] == 0 and result["fp"] == result["fn"] == 1
