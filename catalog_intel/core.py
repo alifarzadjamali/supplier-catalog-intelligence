@@ -291,9 +291,12 @@ def compare(products, quantity, target_currency, rates, tax_rate):
     tax = decimal(tax_rate)
     if tax is None or not 0 <= tax <= 1:
         raise ValueError("Invalid tax rate")
-    if any(decimal(rate) is None or decimal(rate) <= 0 for rate in rates.values()):
+    if target_currency not in MONEY:
+        raise ValueError("Unsupported target currency")
+    normalized_rates = {currency: decimal(rate) for currency, rate in rates.items()}
+    if any(rate is None or rate <= 0 for rate in normalized_rates.values()):
         raise ValueError("Exchange rates must be finite and positive")
-    if decimal(rates.get(target_currency)) != Decimal(1):
+    if normalized_rates.get(target_currency) != Decimal(1):
         raise ValueError("Target currency needs a rate of 1")
     products = copy.deepcopy(products)
     groups = defaultdict(list)
@@ -315,7 +318,7 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             packs = (ordered + pack - 1) // pack if pack and ordered is not None else None
             units = packs * pack if packs else None
             subtotal = price * packs if price is not None and packs else None
-            rate = decimal(rates[raw["currency"]]) if raw["currency"] in rates else None
+            rate = normalized_rates.get(raw["currency"]) if raw["currency"] in MONEY else None
             shipping = Decimal(norm["delivery_charge"]) if norm["delivery_charge"] else None
             total = (subtotal + shipping) * (1 + tax) * rate if subtotal is not None and shipping is not None and rate is not None else None
             if raw["delivery_condition"].strip().casefold() not in {"", "per order"}:
