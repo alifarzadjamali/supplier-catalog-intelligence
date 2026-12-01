@@ -330,13 +330,22 @@ def compare(products, quantity, target_currency, rates, tax_rate):
     return rows
 
 
+COMPARISON_COLUMNS = [
+    "product_id", "group", "match_reason", "confidence", "supplier", *FIELDS,
+    "image_sha256", "quantity_requested", "price_per_unit_source_currency",
+    "units_ordered", "subtotal_source_currency", "delivered_total_target_currency",
+    "target_currency", "lead_min_days", "lead_max_days", "review_status", "issues",
+    "evidence",
+]
+
+
 def write_report(out, rows, inventory_rows, errors, assumptions):
     out.mkdir(parents=True, exist_ok=True)
     (out / "manifest.json").write_text(json.dumps(inventory_rows, indent=2), encoding="utf-8")
     (out / "assumptions.json").write_text(json.dumps(assumptions, indent=2), encoding="utf-8")
     (out / "ingestion_errors.json").write_text(json.dumps(errors, indent=2), encoding="utf-8")
     with open(out / "comparison.csv", "w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["product_id", "supplier", "sku", "name"])
+        writer = csv.DictWriter(stream, fieldnames=COMPARISON_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
     review = [row for row in rows if row["review_status"] == "needs review"]
@@ -348,15 +357,14 @@ def write_report(out, rows, inventory_rows, errors, assumptions):
     book = Workbook()
     sheet = book.active
     sheet.title = "Comparison"
-    if rows:
-        sheet.append(list(rows[0]))
-        for row in rows:
-            sheet.append(list(row.values()))
-            for cell in sheet[sheet.max_row]:
-                if isinstance(cell.value, str):
-                    cell.data_type = "s"
-        sheet.freeze_panes = "A2"
-        sheet.auto_filter.ref = sheet.dimensions
+    sheet.append(COMPARISON_COLUMNS)
+    for row in rows:
+        sheet.append([row.get(column) for column in COMPARISON_COLUMNS])
+        for cell in sheet[sheet.max_row]:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
     book.save(out / "comparison.xlsx")
     complete = sum(bool(row["delivered_total_target_currency"]) for row in rows)
     flagged = sum(bool(row["issues"]) for row in rows)
