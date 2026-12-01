@@ -12,14 +12,20 @@ def product_id(product, source_hash):
 
 
 def apply_corrections(products, corrections):
+    if not isinstance(corrections, list):
+        raise ValueError("Corrections must be a list of records")
     output=copy.deepcopy(products)
     index={p['id']:p for p in output}
     if len(index)!=len(output):
         raise ValueError('Ambiguous product IDs')
     for correction in corrections:
+        if not isinstance(correction, dict):
+            raise ValueError('Each correction must be a record')
         for key in ('product_id','field','old','new','reviewer','reason','timestamp'):
             if key not in correction:
                 raise ValueError(f'Missing correction {key}')
+            if not isinstance(correction[key], str):
+                raise ValueError(f'Correction {key} must be text')
         if not correction['reviewer'].strip() or not correction['reason'].strip():
             raise ValueError('Reviewer and reason are required')
         if datetime.fromisoformat(correction['timestamp']).tzinfo is None:
@@ -28,7 +34,7 @@ def apply_corrections(products, corrections):
         if field not in FIELDS or correction['product_id'] not in index:
             raise ValueError('Unknown field or product')
         product=index[correction['product_id']]
-        if not isinstance(correction['new'],str) or product['raw'][field]!=correction['old']:
+        if product['raw'][field]!=correction['old']:
             raise ValueError('Stale correction or non-string replacement')
         product.setdefault('original',copy.deepcopy({k:product[k] for k in ('raw','evidence','normalized','issues')}))
         product.setdefault('audit',[]).append(copy.deepcopy(correction))
