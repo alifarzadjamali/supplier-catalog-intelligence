@@ -9,6 +9,8 @@ def tokens(value):
 
 
 def edit_distance(a, b):
+    if len(b) > len(a):
+        a, b = b, a
     previous = list(range(len(b) + 1))
     for i, left in enumerate(a, 1):
         current = [i]
@@ -20,7 +22,8 @@ def edit_distance(a, b):
 
 def error_rate(reference, prediction, characters=False):
     a, b = (list(reference), list(prediction)) if characters else (tokens(reference), tokens(prediction))
-    return dict(errors=edit_distance(a, b), reference_units=len(a), rate=edit_distance(a, b)/len(a) if a else None)
+    errors = edit_distance(a, b)
+    return dict(errors=errors, reference_units=len(a), rate=errors / len(a) if a else None)
 
 
 def precision_recall(tp, fp, fn):
