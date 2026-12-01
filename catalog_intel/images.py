@@ -23,6 +23,11 @@ def crop_page(pdf_path, page_number, bbox, scale, output):
     from .core import sha256
     if scale <= 0 or len(bbox)!=4 or not (0 <= bbox[0] < bbox[2] and 0 <= bbox[1] < bbox[3]):
         raise ValueError('Invalid crop geometry')
+    output = Path(output)
+    if output.resolve() == Path(pdf_path).resolve() or (
+        output.exists() and output.samefile(pdf_path)
+    ):
+        raise ValueError('Crop output must differ from the source PDF')
     with pymupdf.open(pdf_path) as pdf:
         if not 1 <= page_number <= len(pdf):
             raise ValueError('Invalid page')
@@ -30,7 +35,6 @@ def crop_page(pdf_path, page_number, bbox, scale, output):
         if bbox[2]>pix.width or bbox[3]>pix.height:
             raise ValueError('Crop is outside page')
         image=Image.frombytes('RGB',(pix.width,pix.height),pix.samples).crop(bbox)
-        output=Path(output)
         output.parent.mkdir(parents=True,exist_ok=True)
         image.save(output)
     return dict(source_sha256=sha256(pdf_path),page=page_number,bbox=bbox,render_scale=scale,
