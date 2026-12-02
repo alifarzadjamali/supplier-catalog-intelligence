@@ -16,6 +16,7 @@ def run(config_path, output, corrections=None):
         raise ValueError("Supplier names must be unique")
     manifest = inventory(root, sources)
     products, errors = ingest(root, sources)
+    image_references = {product["raw"]["image"] for product in products}
     if corrections:
         from .review import apply_corrections
         products = apply_corrections(products, json.loads(Path(corrections).read_text(encoding="utf-8")))
@@ -32,7 +33,8 @@ def run(config_path, output, corrections=None):
     inputs = [config_path, *(root / entry["path"] for entry in manifest)]
     if corrections:
         inputs.append(Path(corrections))
-    inputs.extend(root / product["raw"]["image"] for product in products if product["raw"]["image"])
+    image_references.update(product["raw"]["image"] for product in products)
+    inputs.extend(root / reference for reference in image_references if reference)
     resolved_inputs = {path.resolve() for path in inputs}
     for name in REPORT_FILES:
         destination = output / name
