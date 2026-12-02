@@ -323,8 +323,14 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             product["issues"].append("insufficient specs for matching")
         groups[key].append(product)
     rows = []
-    for group_index, (key, members) in enumerate(groups.items(), 1):
+    group_index = 0
+    for members in groups.values():
+        has_supplier_alternative = len({product["supplier"] for product in members}) > 1
+        if has_supplier_alternative:
+            group_index += 1
         for product in members:
+            if not has_supplier_alternative:
+                group_index += 1
             raw, norm = product["raw"], product["normalized"]
             price = Decimal(norm["unit_price"]) if norm["unit_price"] else None
             pack, moq = norm["pack_size"], norm["moq"]
@@ -340,7 +346,7 @@ def compare(products, quantity, target_currency, rates, tax_rate):
                 total = None
             if rate is None:
                 product["issues"].append("exchange rate missing")
-            rows.append({"product_id": product.get("id", ""), "group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if len(members) > 1 and key[0] != "unmatched" else "no verified comparable option", "confidence": "candidate" if len(members) > 1 and key[0] != "unmatched" else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
+            rows.append({"product_id": product.get("id", ""), "group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if has_supplier_alternative else "no verified comparable option", "confidence": "candidate" if has_supplier_alternative else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
     return rows
 
 

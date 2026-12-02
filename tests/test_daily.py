@@ -47,6 +47,17 @@ def test_numeric_dimensions_can_be_matched():
     raw = dict(category="chair", material="oak", finish="plain", dimensions=120, variant="a", pack_size=1)
     assert specification_key(raw) == specification_key({**raw, "dimensions": "120", "pack_size": "1"})
 
+
+def test_match_candidates_require_distinct_suppliers():
+    product = item(category="chair", material="oak", finish="plain", dimensions="1x2", variant="a")
+    other = item(sku="B", category="chair", material="oak", finish="plain", dimensions="1x2", variant="a")
+    rows = compare([product, other], 1, "GBP", {"GBP": 1}, 0)
+    assert len({row["group"] for row in rows}) == 2
+    assert {row["confidence"] for row in rows} == {"review"}
+    rows = compare([product, dict(other, supplier="Other")], 1, "GBP", {"GBP": 1}, 0)
+    assert len({row["group"] for row in rows}) == 1
+    assert {row["confidence"] for row in rows} == {"candidate"}
+
 from catalog_intel.core import read_csv, read_xlsx
 
 @pytest.mark.parametrize("extension", ["csv", "xlsx"])
