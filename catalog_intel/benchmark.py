@@ -4,6 +4,15 @@ import re
 from pathlib import Path
 
 
+def evidence_matches(actual, expected, source_path):
+    if actual.get("file") != source_path:
+        return False
+    location = actual.get("location", "")
+    if "cell" in expected:
+        return location == expected["cell"]
+    return location.partition(",")[0] == f"page {expected['page']}"
+
+
 def load_labels(path):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("version") != 1:

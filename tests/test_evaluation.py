@@ -2,7 +2,7 @@ import copy
 import json
 from pathlib import Path
 import pytest
-from catalog_intel.benchmark import load_labels
+from catalog_intel.benchmark import evidence_matches, load_labels
 from catalog_intel.metrics import error_rate, regions
 from catalog_intel.images import suggest_link
 
@@ -13,6 +13,17 @@ def test_errors_and_one_to_one_regions():
     result=regions([[0,0,10,10]],[[0,0,10,10],[0,0,10,10]])
     assert (result['tp'],result['fp'],result['fn'])==(1,1,0)
     assert regions([],[])['f1'] is None
+
+
+def test_benchmark_evidence_requires_exact_source_and_page():
+    actual = dict(file="catalog.pdf", location="page 10, text line 2")
+    assert evidence_matches(actual, {"page": 10}, "catalog.pdf")
+    assert not evidence_matches(actual, {"page": 1}, "catalog.pdf")
+    assert not evidence_matches(actual, {"page": 10}, "other.pdf")
+    assert not evidence_matches({}, {"page": 10}, "catalog.pdf")
+    actual = dict(file="catalog.xlsx", location="Products!B2")
+    assert evidence_matches(actual, {"cell": "Products!B2"}, "catalog.xlsx")
+    assert not evidence_matches(actual, {"cell": "Products!B20"}, "catalog.xlsx")
 
 
 def test_image_links_abstain_on_ambiguity():

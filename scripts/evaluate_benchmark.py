@@ -7,7 +7,7 @@ from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import pymupdf
 from PIL import Image
-from catalog_intel.benchmark import load_labels
+from catalog_intel.benchmark import evidence_matches, load_labels
 from catalog_intel.core import compare, read_xlsx, read_pdf, record, sha256
 from catalog_intel.matching import compatibility
 from catalog_intel.metrics import error_rate
@@ -56,10 +56,8 @@ def run(models=False):
                 correct+=hit
                 if hit:
                     expected_evidence=expected['evidence'][field]
-                    actual_evidence=actual['evidence'][field]
-                    evidence_correct+=bool(actual_evidence['file']==doc['path'] and
-                        (actual_evidence['location']==expected_evidence['cell'] if 'cell' in expected_evidence else
-                         f"page {expected_evidence['page']}" in actual_evidence['location']))
+                    actual_evidence=actual['evidence'].get(field, {})
+                    evidence_correct+=evidence_matches(actual_evidence,expected_evidence,doc['path'])
         rows=compare(products,4,'GBP',{'GBP':1,'USD':1,'EUR':1},0)
         extraction.append(dict(document=doc['id'],expected_products=len(doc['products']),extracted_products=len(products),matched_products=len(matched),
                                false_positive_products=len(products)-len(matched),field_correct=correct,field_count=total,
