@@ -20,6 +20,21 @@ def test_validated_numeric_values_are_used_in_calculation():
     row = compare([item(currency="USD")], 1, "GBP", {"GBP": 1, "USD": "1,000"}, "0")
     assert row[0]["delivered_total_target_currency"] == "10000.00"
 
+
+def test_workbook_numeric_price_keeps_small_decimal_value(tmp_path):
+    from openpyxl import Workbook
+    from catalog_intel.core import read_xlsx
+
+    path = tmp_path / "prices.xlsx"
+    book = Workbook()
+    book.active.append(["sku", "unit_price"])
+    book.active.append(["A", 0.000001])
+    book.save(path)
+    book.close()
+    product, = read_xlsx(path, path.name, "Supplier")
+    assert product["normalized"]["unit_price"] == "0.000001"
+    assert decimal(0.000001) == Decimal("0.000001")
+
 from catalog_intel.matching import specification_key
 
 @pytest.mark.parametrize("field", ["category", "material", "finish", "dimensions", "variant", "pack_size"])

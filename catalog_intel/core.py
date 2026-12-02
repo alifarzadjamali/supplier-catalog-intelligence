@@ -39,6 +39,10 @@ def inventory(root, sources):
 
 
 def text(value):
+    # JSON numbers and spreadsheet cells can be rendered in scientific notation
+    # by Python. Preserve their decimal value before applying text input rules.
+    if isinstance(value, (float, Decimal)) and "e" in str(value).lower():
+        return format(Decimal(str(value)), "f")
     return "" if value is None else str(value).strip()
 
 
