@@ -36,8 +36,12 @@ def run(config_path, output, corrections=None):
     image_references.update(product["raw"]["image"] for product in products)
     inputs.extend(root / reference for reference in image_references if reference)
     resolved_inputs = {path.resolve() for path in inputs}
-    for name in REPORT_FILES:
-        destination = output / name
+    destinations = [output / name for name in REPORT_FILES]
+    for index, destination in enumerate(destinations):
+        if any(destination.resolve() == other.resolve() or (
+            destination.exists() and other.exists() and destination.samefile(other)
+        ) for other in destinations[:index]):
+            raise ValueError(f"Reports share an output file: {destination}")
         if destination.resolve() in resolved_inputs or (
             destination.exists() and any(path.is_file() and destination.samefile(path) for path in resolved_inputs)
         ):
