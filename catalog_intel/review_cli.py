@@ -7,6 +7,27 @@ from .review import apply_corrections
 from .core import FIELDS
 
 
+def pending_corrections(products, corrections):
+    if not isinstance(corrections, list) or any(not isinstance(item, dict) for item in corrections):
+        raise ValueError("Corrections must be a list of records")
+    offsets = {}
+    pending = []
+    for product in products:
+        audit = product.get("audit", [])
+        product_id = product["id"]
+        entries = [item for item in corrections if item.get("product_id") == product_id]
+        if entries[:len(audit)] != audit:
+            raise ValueError(f"Correction file does not contain the applied history for {product_id}")
+        offsets[product_id] = len(audit)
+    for item in corrections:
+        product_id = item.get("product_id")
+        if isinstance(product_id, str) and offsets.get(product_id, 0):
+            offsets[product_id] -= 1
+        else:
+            pending.append(item)
+    return pending
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('products',type=Path,help='products.json from an extraction run')
@@ -21,7 +42,7 @@ def main():
         parser.error('Correction output must differ from source products')
     products=json.loads(args.products.read_text(encoding='utf-8'))
     corrections=json.loads(args.output.read_text(encoding='utf-8')) if args.output.exists() else []
-    current=apply_corrections(products,corrections)
+    current=apply_corrections(products,pending_corrections(products,corrections))
     product=next((p for p in current if p['id']==args.id),None)
     if product is None:
         parser.error('Unknown product ID')

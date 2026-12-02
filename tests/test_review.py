@@ -48,3 +48,16 @@ def test_demo_correction_roundtrip(tmp_path):
     assert chosen['original']['raw']['delivery_charge']==''
     assert chosen['normalized']['delivery_charge']=='0'
     assert chosen['audit'][0]['reason']=='Checked original quote'
+
+
+def test_review_reuses_applied_history_and_replays_pending_changes():
+    from catalog_intel.review_cli import pending_corrections
+
+    product, first = fixture()
+    revised = apply_corrections([product], [first])
+    second = dict(first, old='12', new='14')
+    pending = pending_corrections(revised, [first, second])
+    assert pending == [second]
+    assert apply_corrections(revised, pending)[0]['raw']['unit_price'] == '14'
+    with pytest.raises(ValueError, match='applied history'):
+        pending_corrections(revised, [second])

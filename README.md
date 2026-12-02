@@ -70,7 +70,7 @@ python -m catalog_intel.review_cli demo/output/products.json --id YOUR_PRODUCT_I
 catalog-intel demo/config.json -o private/reviewed-output --corrections private/corrections.json
 ```
 
-The first command writes a correction file; the second applies it and recalculates the comparison. Original values and evidence remain in `products.json`, alongside an audit containing the reviewer, reason, timestamp, and old/new values. Corrections reject stale old values or changed source IDs. Append multiple edits against the same original `products.json` and correction file. Do not replay the complete correction file against already corrected products.
+The first command writes a correction file; the second applies it and recalculates the comparison. Original values and evidence remain in `products.json`, alongside an audit containing the reviewer, reason, timestamp, and old/new values. Corrections reject stale old values or changed source IDs. To append edits, you can use the original or revised `products.json` with the same correction file. The review command checks the applied history in a revised export before appending an edit.
 
 ## Reproduce the research runs
 
