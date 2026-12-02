@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from .review import apply_corrections
 from .core import FIELDS
 
@@ -38,7 +39,8 @@ def main():
     parser.add_argument('--reason',required=True)
     parser.add_argument('-o','--output',type=Path,required=True,help='Correction JSON (existing entries preserved)')
     args=parser.parse_args()
-    if args.output.resolve()==args.products.resolve():
+    output = args.output.resolve()
+    if output == args.products.resolve() or (output.exists() and output.samefile(args.products)):
         parser.error('Correction output must differ from source products')
     products=json.loads(args.products.read_text(encoding='utf-8'))
     corrections=json.loads(args.output.read_text(encoding='utf-8')) if args.output.exists() else []
@@ -49,8 +51,16 @@ def main():
     correction=dict(product_id=args.id,field=args.field,old=product['raw'][args.field],new=args.value,
                     reviewer=args.reviewer,reason=args.reason,timestamp=datetime.now(timezone.utc).isoformat())
     apply_corrections(current,[correction])
-    args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(corrections+[correction],indent=2),encoding='utf-8')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(json.dumps(corrections + [correction], indent=2))
+            stream.close()
+            temporary.replace(output)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
     print(f'Correction saved to {args.output}; apply with catalog-intel --corrections')
 
 
