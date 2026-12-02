@@ -90,6 +90,22 @@ def test_csv_escaped_quotes_with_unquoted_header(tmp_path):
     product, = read_csv(path, path.name, "Supplier")
     assert product["raw"]["name"] == 'Chair "Luna"; natural oak'
 
+
+def test_pdf_extracts_explicit_key_value_briefs(tmp_path):
+    import pymupdf
+    from catalog_intel.core import read_pdf
+
+    path = tmp_path / "brief.pdf"
+    with pymupdf.open() as document:
+        page = document.new_page()
+        page.insert_text((50, 50), "Supplier brief\nProduct: Luna\nSKU: A\nPrice: 12.50\nNotes\nSKU: B\nPrice: 4")
+        document.save(path)
+    first, second = read_pdf(path, path.name, "Supplier")
+    assert first["raw"]["name"] == "Luna"
+    assert first["normalized"]["unit_price"] == "12.50"
+    assert first["evidence"]["unit_price"]["location"] == "page 1, text line 4"
+    assert second["raw"]["sku"] == "B"
+
 from catalog_intel.core import ingest
 
 def test_ingest_rejects_outside_source(tmp_path):

@@ -78,6 +78,26 @@ def labelled_row(line):
     return values
 
 
+def pdf_key_value_products(lines, page_number, rel, supplier):
+    values, locations = {}, {}
+    ambiguous = False
+    for line_number, line in enumerate([*lines, ""], 1):
+        label, separator, value = line.partition(":")
+        field = norm_key(label)
+        if separator and field in FIELDS:
+            ambiguous |= field in values
+            values[field] = value.strip()
+            locations[field] = f"page {page_number}, text line {line_number}"
+            continue
+        # Only explicit, contiguous product briefs qualify as fallback records.
+        if not ambiguous and sum(bool(value) for value in values.values()) >= 2:
+            product = record(supplier, rel, values, locations, "pdf key/value text")
+            if product:
+                yield product
+        values, locations = {}, {}
+        ambiguous = False
+
+
 def lead_days(value):
     match = re.fullmatch(r"\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*(days?|weeks?)?\s*", value, re.I)
     if not match:
@@ -227,7 +247,11 @@ def read_pdf(path, rel, supplier):
                     yield result
             if method == "pdf text" and not labelled:
                 from .layout import pdf_tables
-                yield from pdf_tables(page, rel, supplier)
+                tables = list(pdf_tables(page, rel, supplier))
+                if tables:
+                    yield from tables
+                else:
+                    yield from pdf_key_value_products(lines, page_number, rel, supplier)
 
 
 def read_image(path, rel, supplier):
