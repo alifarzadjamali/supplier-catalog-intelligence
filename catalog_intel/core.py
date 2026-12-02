@@ -145,7 +145,9 @@ def read_csv(path, rel, supplier):
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
         except csv.Error:
             dialect = csv.excel
-        reader = csv.reader(stream, dialect, strict=True)
+        # Header samples rarely contain escaped quotes, so the sniffer cannot
+        # reliably infer whether quoted product descriptions use doubled quotes.
+        reader = csv.reader(stream, dialect, doublequote=True, strict=True)
         headers = next(reader, None)
         if not headers:
             return

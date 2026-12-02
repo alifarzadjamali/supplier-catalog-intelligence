@@ -57,6 +57,13 @@ def test_csv_wrong_width_is_not_silently_truncated(tmp_path, row):
     with pytest.raises(ValueError, match="CSV row 2"):
         list(read_csv(path, path.name, "A"))
 
+
+def test_csv_escaped_quotes_with_unquoted_header(tmp_path):
+    path = tmp_path / "products.csv"
+    path.write_text('sku;name\nA;"Chair ""Luna""; natural oak"\n', encoding="utf-8")
+    product, = read_csv(path, path.name, "Supplier")
+    assert product["raw"]["name"] == 'Chair "Luna"; natural oak'
+
 from catalog_intel.core import ingest
 
 def test_ingest_rejects_outside_source(tmp_path):
