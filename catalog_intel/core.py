@@ -202,6 +202,8 @@ def read_xlsx(path, rel, supplier):
     book = load_workbook(path, read_only=True, data_only=True)
     try:
         for sheet in book:
+            # Some exporters leave a stale used-range entry in the sheet XML.
+            sheet.reset_dimensions()
             rows = sheet.iter_rows()
             header = next(rows, None)
             if not header:

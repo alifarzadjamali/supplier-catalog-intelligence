@@ -21,6 +21,27 @@ def test_validated_numeric_values_are_used_in_calculation():
     assert row[0]["delivered_total_target_currency"] == "10000.00"
 
 
+def test_workbook_ignores_stale_sheet_dimensions(tmp_path):
+    from zipfile import ZipFile
+    from openpyxl import Workbook
+
+    original = tmp_path / "original.xlsx"
+    path = tmp_path / "catalog.xlsx"
+    book = Workbook()
+    book.active.append(["sku", "name"])
+    book.active.append(["A", "Chair"])
+    book.save(original)
+    book.close()
+    with ZipFile(original) as source, ZipFile(path, "w") as target:
+        for name in source.namelist():
+            data = source.read(name)
+            if name == "xl/worksheets/sheet1.xml":
+                data = data.replace(b'<dimension ref="A1:B2"', b'<dimension ref="A1"')
+            target.writestr(name, data)
+    product, = read_xlsx(path, path.name, "Supplier")
+    assert product["evidence"]["name"]["location"] == "Sheet!B2"
+
+
 def test_workbook_numeric_price_keeps_small_decimal_value(tmp_path):
     from openpyxl import Workbook
     from catalog_intel.core import read_xlsx
