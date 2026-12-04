@@ -1,9 +1,11 @@
 """Fetch public research inputs without adding originals to version control."""
-import hashlib
+from shutil import copyfileobj
+from tempfile import NamedTemporaryFile
 import json
 from pathlib import Path
 from urllib.request import urlopen
 import zipfile
+from catalog_intel.core import sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [
@@ -22,6 +24,18 @@ SOURCES = [
 ]
 
 
+def save_stream(source, target):
+    with NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            copyfileobj(source, stream)
+            stream.close()
+            temporary.replace(target)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+
+
 def main():
     folder = ROOT / "private/benchmark"
     folder.mkdir(parents=True, exist_ok=True)
@@ -30,11 +44,11 @@ def main():
         target = folder / source["path"]
         if not target.exists():
             with urlopen(source["url"], timeout=120) as response:
-                payload = response.read()
-            target.write_bytes(payload)
-        manifest.append({**source, "access_terms": "Public download, no authentication", "sha256": hashlib.sha256(target.read_bytes()).hexdigest()})
-    with zipfile.ZipFile(folder / "retail.zip") as archive:
-        (folder / "Online Retail.xlsx").write_bytes(archive.read("Online Retail.xlsx"))
+                save_stream(response, target)
+        manifest.append({**source, "access_terms": "Public download, no authentication", "sha256": sha256(target)})
+    workbook = folder / "Online Retail.xlsx"
+    with zipfile.ZipFile(folder / "retail.zip") as archive, archive.open(workbook.name) as source:
+        save_stream(source, workbook)
     (folder / "sources.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Fetched {len(manifest)} sources into {folder}")
 
