@@ -1,5 +1,4 @@
 import csv
-import copy
 import hashlib
 import json
 import re
@@ -342,19 +341,17 @@ def compare(products, quantity, target_currency, rates, tax_rate):
         raise ValueError("Exchange rates must be finite and positive")
     if normalized_rates.get(target_currency) != Decimal(1):
         raise ValueError("Target currency needs a rate of 1")
-    products = copy.deepcopy(products)
     groups = defaultdict(list)
     for index, product in enumerate(products):
         raw = product["raw"]
         # Exact specifications are the baseline. Images never establish equivalence.
         key = specification_key(raw)
         if key is None:
-            key = ("unmatched", index)
-            product["issues"].append("insufficient specs for matching")
+            key = (None, index)
         groups[key].append(product)
     rows = []
     group_index = 0
-    for members in groups.values():
+    for key, members in groups.items():
         has_supplier_alternative = len({product["supplier"] for product in members}) > 1
         if has_supplier_alternative:
             group_index += 1
@@ -362,6 +359,9 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             if not has_supplier_alternative:
                 group_index += 1
             raw, norm = product["raw"], product["normalized"]
+            issues = product["issues"].copy()
+            if key[0] is None:
+                issues.append("insufficient specs for matching")
             price = Decimal(norm["unit_price"]) if norm["unit_price"] else None
             pack, moq = norm["pack_size"], norm["moq"]
             ordered = max(quantity, moq) if moq is not None else None
@@ -372,11 +372,11 @@ def compare(products, quantity, target_currency, rates, tax_rate):
             shipping = Decimal(norm["delivery_charge"]) if norm["delivery_charge"] else None
             total = (subtotal + shipping) * (1 + tax) * rate if subtotal is not None and shipping is not None and rate is not None else None
             if raw["delivery_condition"].strip().casefold() not in {"", "per order"}:
-                product["issues"].append("delivery condition unresolved")
+                issues.append("delivery condition unresolved")
                 total = None
             if rate is None:
-                product["issues"].append("exchange rate missing")
-            rows.append({"product_id": product.get("id", ""), "group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if has_supplier_alternative else "no verified comparable option", "confidence": "candidate" if has_supplier_alternative else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if product["issues"] else "ready", "issues": "; ".join(product["issues"]), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
+                issues.append("exchange rate missing")
+            rows.append({"product_id": product.get("id", ""), "group": group_index, "match_reason": "exact category, material, finish, dimensions, variant and pack size" if has_supplier_alternative else "no verified comparable option", "confidence": "candidate" if has_supplier_alternative else "review", "supplier": product["supplier"], **raw, "image_sha256": product.get("image_sha256", ""), "quantity_requested": quantity, "price_per_unit_source_currency": str(price / pack) if price is not None and pack else "", "units_ordered": units, "subtotal_source_currency": str(subtotal) if subtotal is not None else "", "delivered_total_target_currency": str(total.quantize(Decimal("0.01"))) if total is not None else "", "target_currency": target_currency, "lead_min_days": norm["lead_min_days"], "lead_max_days": norm["lead_max_days"], "review_status": "needs review" if issues else "ready", "issues": "; ".join(issues), "evidence": json.dumps(product["evidence"], ensure_ascii=False)})
     return rows
 
 
