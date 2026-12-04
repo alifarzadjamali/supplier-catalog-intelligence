@@ -154,6 +154,20 @@ def test_failed_file_does_not_leave_partial_products(tmp_path):
 
 from catalog_intel.core import write_report
 
+def test_excel_export_handles_xml_invalid_characters(tmp_path):
+    from openpyxl import load_workbook
+
+    rows = compare([item(name="Chair\x00Oak")], 1, "GBP", {"GBP": 1}, 0)
+    write_report(tmp_path, rows, [], [], {})
+    with (tmp_path / "comparison.csv").open(encoding="utf-8-sig") as report:
+        assert "Chair\x00Oak" in report.read()
+    book = load_workbook(tmp_path / "comparison.xlsx")
+    try:
+        assert "Chair\uFFFDOak" in [cell.value for cell in book.active[2]]
+    finally:
+        book.close()
+
+
 def test_excel_supplier_text_is_not_a_formula(tmp_path):
     from openpyxl import load_workbook
     rows = compare([item(name="=1+1", sku="#N/A")], 1, "GBP", {"GBP": 1}, 0)

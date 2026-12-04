@@ -395,6 +395,9 @@ COMPARISON_COLUMNS = [
 ]
 
 
+INVALID_XML_CHARACTERS = re.compile(r"[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+
 def write_report(out, rows, inventory_rows, errors, assumptions):
     out.mkdir(parents=True, exist_ok=True)
     (out / "manifest.json").write_text(json.dumps(inventory_rows, indent=2), encoding="utf-8")
@@ -415,7 +418,11 @@ def write_report(out, rows, inventory_rows, errors, assumptions):
     sheet.title = "Comparison"
     sheet.append(COMPARISON_COLUMNS)
     for row in rows:
-        sheet.append([row.get(column) for column in COMPARISON_COLUMNS])
+        values = [row.get(column) for column in COMPARISON_COLUMNS]
+        sheet.append([
+            INVALID_XML_CHARACTERS.sub("\uFFFD", value) if isinstance(value, str) else value
+            for value in values
+        ])
         for cell in sheet[sheet.max_row]:
             if isinstance(cell.value, str):
                 cell.data_type = "s"
