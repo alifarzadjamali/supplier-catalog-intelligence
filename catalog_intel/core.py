@@ -232,9 +232,8 @@ def read_pdf(path, rel, supplier):
                     from .ocr import configure
                     configure()
                     from PIL import Image
-                    import io
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(2, 2))
-                    image = Image.open(io.BytesIO(pix.tobytes("png")))
+                    image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
                     lines = pytesseract.image_to_string(image).splitlines()
                     method = "pdf page OCR"
                 except (ImportError, FileNotFoundError) as exc:
@@ -265,8 +264,8 @@ def read_image(path, rel, supplier):
         from PIL import Image
         from .ocr import configure
         configure()
-        image = Image.open(path).convert("RGB")
-        data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT)
+        with Image.open(path) as image:
+            data = pytesseract.image_to_data(image.convert("RGB"), output_type=pytesseract.Output.DICT)
         lines = defaultdict(list)
         for i, word in enumerate(data["text"]):
             if word.strip():
