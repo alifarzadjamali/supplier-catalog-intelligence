@@ -84,6 +84,13 @@ def test_csv_wrong_width_is_not_silently_truncated(tmp_path, row):
         list(read_csv(path, path.name, "A"))
 
 
+def test_csv_skips_blank_preamble_and_keeps_physical_evidence(tmp_path):
+    path = tmp_path / "products.csv"
+    path.write_bytes(b"\r\n  \r\nsku;name\r\nA;Chair\r\n")
+    product, = read_csv(path, path.name, "Supplier")
+    assert product["evidence"]["name"]["location"] == "row 4, column 2"
+
+
 def test_csv_escaped_quotes_with_unquoted_header(tmp_path):
     path = tmp_path / "products.csv"
     path.write_text('sku;name\nA;"Chair ""Luna""; natural oak"\n', encoding="utf-8")

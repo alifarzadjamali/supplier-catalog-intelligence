@@ -163,8 +163,14 @@ def header_keys(headers):
 
 def read_csv(path, rel, supplier):
     with open(path, newline="", encoding="utf-8-sig") as stream:
-        sample = stream.readline()
-        stream.seek(0)
+        header_offset = 0
+        while True:
+            position = stream.tell()
+            sample = stream.readline()
+            if not sample or sample.strip():
+                break
+            header_offset += 1
+        stream.seek(position)
         try:
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
         except csv.Error:
@@ -177,7 +183,7 @@ def read_csv(path, rel, supplier):
             return
         keys = header_keys(headers)
         while True:
-            row_number = reader.line_num + 1
+            row_number = header_offset + reader.line_num + 1
             row = next(reader, None)
             if row is None:
                 break
