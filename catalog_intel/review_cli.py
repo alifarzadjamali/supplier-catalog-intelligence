@@ -1,5 +1,6 @@
 """Create a correction file for explicit application on the next run."""
 import argparse
+from collections import defaultdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -11,12 +12,17 @@ from .core import FIELDS
 def pending_corrections(products, corrections):
     if not isinstance(corrections, list) or any(not isinstance(item, dict) for item in corrections):
         raise ValueError("Corrections must be a list of records")
+    by_product = defaultdict(list)
+    for item in corrections:
+        product_id = item.get("product_id")
+        if isinstance(product_id, str):
+            by_product[product_id].append(item)
     offsets = {}
     pending = []
     for product in products:
         audit = product.get("audit", [])
         product_id = product["id"]
-        entries = [item for item in corrections if item.get("product_id") == product_id]
+        entries = by_product.get(product_id, [])
         if entries[:len(audit)] != audit:
             raise ValueError(f"Correction file does not contain the applied history for {product_id}")
         offsets[product_id] = len(audit)
