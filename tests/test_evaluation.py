@@ -26,6 +26,20 @@ def test_benchmark_evidence_requires_exact_source_and_page():
     assert not evidence_matches(actual, {"cell": "Products!B20"}, "catalog.xlsx")
 
 
+def test_retrieval_gallery_rejects_changed_crop(tmp_path):
+    from PIL import Image
+    from catalog_intel.core import sha256
+    from scripts.evaluate_images import load_gallery
+
+    path = tmp_path / "crop.png"
+    Image.new("RGB", (2, 2), "red").save(path)
+    crops = [dict(id="chair", path=str(path), image_sha256=sha256(path))]
+    assert load_gallery(crops)[0].getpixel((0, 0)) == (255, 0, 0)
+    Image.new("RGB", (2, 2), "blue").save(path)
+    with pytest.raises(ValueError, match="crop changed"):
+        load_gallery(crops)
+
+
 def test_image_links_abstain_on_ambiguity():
     box=[0,0,100,100]
     assert suggest_link(box,[dict(id='a',bbox=[0,110,100,130])])['product_id']=='a'

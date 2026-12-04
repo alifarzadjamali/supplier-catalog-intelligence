@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageEnhance
+from catalog_intel.core import sha256
 from catalog_intel.images import pixel_embedding
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,12 +10,25 @@ MODEL='openai/clip-vit-base-patch32'
 REVISION='3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268'
 
 
+def load_gallery(crops):
+    if not crops:
+        raise ValueError("Prepare benchmark crops before scoring retrieval")
+    gallery = []
+    for crop in crops:
+        path = Path(crop["path"])
+        if sha256(path) != crop["image_sha256"]:
+            raise ValueError(f"Benchmark crop changed: {crop['id']}")
+        with Image.open(path) as image:
+            gallery.append(image.convert("RGB"))
+    return gallery
+
+
 def run():
     import numpy as np
     import torch
     from transformers import CLIPModel, CLIPProcessor
     crops=json.loads((ROOT/'private/benchmark/crops.json').read_text())
-    gallery=[Image.open(c['path']).convert('RGB') for c in crops]
+    gallery=load_gallery(crops)
     queries=[ImageEnhance.Contrast(im.resize((max(1,im.width//2),max(1,im.height//2)))).enhance(0.75) for im in gallery]
     processor=CLIPProcessor.from_pretrained(MODEL,revision=REVISION,use_fast=False)
     model=CLIPModel.from_pretrained(MODEL,revision=REVISION).eval()
