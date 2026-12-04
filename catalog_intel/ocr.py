@@ -57,10 +57,10 @@ def preprocess(image, mode):
         array = np.array(gray)
         # Search only small angles; maximize horizontal ink projection concentration.
         best, score = array, -1
-        for angle in np.linspace(-3, 3, 25):
+        for angle in sorted(np.linspace(-3, 3, 25), key=abs):
             matrix = cv2.getRotationMatrix2D((array.shape[1]/2,array.shape[0]/2),float(angle),1)
             rotated = cv2.warpAffine(array,matrix,(array.shape[1],array.shape[0]),borderValue=255)
-            ink = rotated < cv2.threshold(rotated,0,255,cv2.THRESH_BINARY+cv2.THRESH_OTSU)[0]
+            _, ink = cv2.threshold(rotated, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
             candidate = float(np.var(ink.sum(axis=1)))
             if candidate > score:
                 best, score = rotated, candidate
