@@ -36,10 +36,11 @@ def apply_corrections(products, corrections):
         product=index[correction['product_id']]
         if product['raw'][field]!=correction['old']:
             raise ValueError('Stale correction or non-string replacement')
-        product.setdefault('original',copy.deepcopy({k:product[k] for k in ('raw','evidence','normalized','issues')}))
+        if 'original' not in product:
+            product['original'] = copy.deepcopy({k: product[k] for k in ('raw', 'evidence', 'normalized', 'issues')})
         product.setdefault('audit',[]).append(copy.deepcopy(correction))
         values={**product['raw'],field:correction['new']}
-        evidence=copy.deepcopy(product['evidence'])
+        evidence = product['evidence'].copy()
         original=evidence.get(field)
         evidence[field]=dict(method='human correction',reviewer=correction['reviewer'],reason=correction['reason'],
                              timestamp=correction['timestamp'],original=original)
