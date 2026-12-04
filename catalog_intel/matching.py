@@ -21,4 +21,7 @@ def compatibility(left, right):
 
 
 def gate_candidates(query, candidates):
-    return [candidate for candidate in candidates if compatibility(query,candidate['raw'])=='compatible']
+    key = specification_key(query)
+    if key is None:
+        return []
+    return [candidate for candidate in candidates if specification_key(candidate["raw"]) == key]
