@@ -36,6 +36,15 @@ def load_labels(path):
                 raise ValueError("Product needs ID and labelled fields")
             if set(product["fields"]) != set(product["evidence"]):
                 raise ValueError("Every labelled field needs evidence")
+            for field, evidence in product["evidence"].items():
+                if isinstance(evidence, dict):
+                    cell = evidence.get("cell")
+                    page = evidence.get("page")
+                    if isinstance(cell, str) and cell.strip() and "page" not in evidence:
+                        continue
+                    if type(page) is int and page > 0 and "cell" not in evidence:
+                        continue
+                raise ValueError(f"Invalid evidence location for {product['id']}: {field}")
             if product['id'] in products:
                 raise ValueError('Duplicate product ID')
             products.add(product['id'])

@@ -33,7 +33,7 @@ def test_image_links_abstain_on_ambiguity():
     assert suggest_link(box,[dict(id='a',bbox=[200,110,300,130])]) is None
 
 
-@pytest.mark.parametrize('change',['split','path','hash','product'])
+@pytest.mark.parametrize('change',['split','path','hash','product','evidence'])
 def test_label_validation(tmp_path,change):
     data=load_labels(Path(__file__).resolve().parents[1]/'benchmarks/labels.json')
     if change=='split':
@@ -43,6 +43,9 @@ def test_label_validation(tmp_path,change):
         data['documents'][0]['path']='../secret.pdf'
     elif change=='hash':
         data['documents'][0]['sha256']='invalid'
+    elif change=='evidence':
+        evidence = data['documents'][0]['products'][0]['evidence']
+        evidence[next(iter(evidence))] = {'page': True}
     else:
         data['documents'][0]['products'].append(data['documents'][0]['products'][0])
     path=tmp_path/'labels.json'; path.write_text(json.dumps(data))
