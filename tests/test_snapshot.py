@@ -12,7 +12,10 @@ def test_snapshot_reports_added_removed_and_changed_fields():
     result = compare_snapshots(before, after)
     assert result['added'] == [{'supplier': 'C', 'sku': '3'}]
     assert result['removed'] == [{'supplier': 'B', 'sku': '2'}]
-    assert result['changed'][0]['fields'] == {'unit_price': {'before': '10', 'after': '12'}}
+    change = result['changed'][0]['fields']['unit_price']
+    assert (change['before'], change['after']) == ('10', '12')
+    assert change['before_evidence']['file'] == 'catalog.csv'
+    assert change['after_evidence']['method'] == 'test'
 
 
 def test_snapshot_cli_outputs_json(tmp_path, capsys, monkeypatch):
@@ -58,3 +61,10 @@ def test_snapshot_rejects_malformed_and_ambiguous_products():
     for products in ({}, [None], [malformed], [product('A', ' ')], [item, item]):
         with pytest.raises(ValueError):
             compare_snapshots(products, [])
+
+
+def test_snapshot_preserves_missing_evidence_as_unknown():
+    old = product('A', '1', unit_price='10')
+    new = product('A', '1', unit_price='12')
+    del old['evidence']['unit_price']
+    assert compare_snapshots([old], [new])['changed'][0]['fields']['unit_price']['before_evidence'] is None

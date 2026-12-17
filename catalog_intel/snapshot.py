@@ -29,7 +29,9 @@ def compare_snapshots(before, after):
     changed = []
     for supplier, sku in sorted(old.keys() & new.keys()):
         key = (supplier, sku)
-        fields = {field: {'before': old[key]['raw'][field], 'after': new[key]['raw'][field]}
+        fields = {field: {'before': old[key]['raw'][field], 'after': new[key]['raw'][field],
+                          'before_evidence': old[key].get('evidence', {}).get(field),
+                          'after_evidence': new[key].get('evidence', {}).get(field)}
                   for field in FIELDS if old[key]['raw'][field] != new[key]['raw'][field]}
         if fields:
             changed.append(dict(supplier=supplier, sku=sku, fields=fields))
