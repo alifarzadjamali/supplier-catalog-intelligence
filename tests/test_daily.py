@@ -242,3 +242,25 @@ def test_scanned_pdf_extracts_key_value_briefs(tmp_path, monkeypatch):
     assert product["raw"]["name"] == "Chair"
     assert product["evidence"]["name"]["method"] == "pdf page OCR"
     assert product["evidence"]["name"]["location"] == "page 1, text line 2"
+
+
+def test_image_ocr_extracts_key_value_briefs(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from PIL import Image
+    from catalog_intel import ocr
+    from catalog_intel.core import read_image
+
+    path = tmp_path / "scan.png"
+    Image.new("RGB", (10, 10), "white").save(path)
+    data = {"text": ["SKU:", "A", "Product:", "Chair"],
+            "page_num": [1] * 4, "block_num": [1] * 4,
+            "par_num": [1] * 4, "line_num": [1, 1, 2, 2]}
+    monkeypatch.setattr(ocr, "configure", lambda: None)
+    monkeypatch.setitem(sys.modules, "pytesseract", SimpleNamespace(
+        Output=SimpleNamespace(DICT="dict"), image_to_data=lambda *a, **k: data
+    ))
+    product, = read_image(path, path.name, "Supplier")
+    assert product["raw"]["name"] == "Chair"
+    assert product["evidence"]["name"]["location"] == "OCR line 2"
+    assert product["evidence"]["name"]["method"] == "tesseract OCR"

@@ -77,7 +77,7 @@ def labelled_row(line):
     return values
 
 
-def pdf_key_value_products(lines, page_number, rel, supplier, method="pdf key/value text"):
+def key_value_products(lines, rel, supplier, method, location):
     values, locations = {}, {}
     ambiguous = False
     for line_number, line in enumerate([*lines, ""], 1):
@@ -86,7 +86,7 @@ def pdf_key_value_products(lines, page_number, rel, supplier, method="pdf key/va
         if separator and field in FIELDS:
             ambiguous |= field in values
             values[field] = value.strip()
-            locations[field] = f"page {page_number}, text line {line_number}"
+            locations[field] = location(line_number)
             continue
         # Only explicit, contiguous product briefs qualify as fallback records.
         if not ambiguous and sum(bool(value) for value in values.values()) >= 2:
@@ -257,9 +257,11 @@ def read_pdf(path, rel, supplier):
                 if tables:
                     yield from tables
                 else:
-                    yield from pdf_key_value_products(lines, page_number, rel, supplier)
+                    yield from key_value_products(lines, rel, supplier, "pdf key/value text",
+                                                  lambda n: f"page {page_number}, text line {n}")
             elif method == "pdf page OCR" and not labelled:
-                yield from pdf_key_value_products(lines, page_number, rel, supplier, "pdf page OCR")
+                yield from key_value_products(lines, rel, supplier, "pdf page OCR",
+                                              lambda n: f"page {page_number}, text line {n}")
 
 
 def read_image(path, rel, supplier):
@@ -274,14 +276,19 @@ def read_image(path, rel, supplier):
         for i, word in enumerate(data["text"]):
             if word.strip():
                 lines[(data["page_num"][i], data["block_num"][i], data["par_num"][i], data["line_num"][i])].append(word)
-        # OCR lines use the same explicit row format as digital PDFs.
+        # Prefer explicit rows, then accept contiguous key/value briefs.
+        labelled = False
         for line_number, words in enumerate(lines.values(), 1):
             line = " ".join(words)
             values = labelled_row(line)
             if values is not None:
                 result = record(supplier, rel, values, {k: f"OCR line {line_number}" for k in values}, "tesseract OCR")
                 if result:
+                    labelled = True
                     yield result
+        if not labelled:
+            yield from key_value_products([" ".join(words) for words in lines.values()], rel, supplier,
+                                          "tesseract OCR", lambda n: f"OCR line {n}")
     except (ImportError, FileNotFoundError) as exc:
         raise RuntimeError(f"OCR unavailable for {rel}: install pytesseract and the Tesseract executable") from exc
 
