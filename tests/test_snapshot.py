@@ -142,3 +142,22 @@ def test_snapshot_cli_keeps_previous_report_if_replace_fails(tmp_path, monkeypat
         main()
     assert output.read_text(encoding='utf-8') == 'old report'
     assert len(list(tmp_path.iterdir())) == 3
+
+
+def test_snapshot_cli_refuses_incomplete_extraction(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+    import pytest
+    from catalog_intel.snapshot_cli import main
+
+    first, second = tmp_path / 'first', tmp_path / 'second'
+    first.mkdir()
+    second.mkdir()
+    for folder in (first, second):
+        (folder / 'products.json').write_text(json.dumps([]), encoding='utf-8')
+        (folder / 'ingestion_errors.json').write_text('[]', encoding='utf-8')
+    (second / 'ingestion_errors.json').write_text('["supplier file failed"]', encoding='utf-8')
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(first / 'products.json'), str(second / 'products.json')])
+    with pytest.raises(SystemExit):
+        main()
+    assert 'could misreport removals' in capsys.readouterr().err

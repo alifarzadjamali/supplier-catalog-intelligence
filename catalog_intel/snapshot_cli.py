@@ -14,6 +14,12 @@ def main():
     parser.add_argument('-o', '--output', type=Path, help='Write JSON report to this file')
     parser.add_argument('--fail-on-change', action='store_true', help='Exit 1 when differences or unkeyed products need review')
     args = parser.parse_args()
+    for path in (args.before, args.after):
+        errors_path = path.parent / 'ingestion_errors.json'
+        if path.name == 'products.json' and errors_path.is_file():
+            errors = json.loads(errors_path.read_text(encoding='utf-8'))
+            if not isinstance(errors, list) or errors:
+                parser.error(f'Extraction errors in {errors_path}; comparison could misreport removals')
     before = json.loads(args.before.read_text(encoding='utf-8'))
     after = json.loads(args.after.read_text(encoding='utf-8'))
     result = compare_snapshots(before, after)
