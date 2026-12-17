@@ -58,7 +58,7 @@ def test_snapshot_rejects_malformed_and_ambiguous_products():
     item = product('A', '1')
     malformed = deepcopy(item)
     malformed['raw']['unit_price'] = None
-    for products in ({}, [None], [malformed], [product('A', ' ')], [item, item]):
+    for products in ({}, [None], [malformed], [item, item]):
         with pytest.raises(ValueError):
             compare_snapshots(products, [])
 
@@ -78,3 +78,12 @@ def test_snapshot_exposes_ids_for_tracing_each_version():
     assert (change['before_id'], change['after_id']) == ('old-id', 'new-id')
     assert compare_snapshots([], [new])['added'][0]['product_id'] == 'new-id'
     assert compare_snapshots([old], [])['removed'][0]['product_id'] == 'old-id'
+
+
+def test_snapshot_reports_unkeyed_products_without_guessing_matches():
+    item = product('A', ' ')
+    item['id'] = 'unkeyed'
+    result = compare_snapshots([item], [item])
+    assert not result['added'] and not result['removed'] and not result['changed']
+    assert result['unkeyed_before'][0]['product_id'] == 'unkeyed'
+    assert result['unkeyed_after'][0]['position'] == 1
