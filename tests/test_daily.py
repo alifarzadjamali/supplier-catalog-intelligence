@@ -221,3 +221,24 @@ def test_regions_can_reassign_a_prediction_to_find_two_matches():
 def test_disjoint_regions_do_not_match():
     result = regions([[0, 0, 1, 1]], [[2, 2, 3, 3]])
     assert result["tp"] == 0 and result["fp"] == result["fn"] == 1
+
+
+def test_scanned_pdf_extracts_key_value_briefs(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    import pymupdf
+    from catalog_intel import ocr
+    from catalog_intel.core import read_pdf
+
+    path = tmp_path / "scan.pdf"
+    with pymupdf.open() as document:
+        document.new_page()
+        document.save(path)
+    monkeypatch.setattr(ocr, "configure", lambda: None)
+    monkeypatch.setitem(sys.modules, "pytesseract", SimpleNamespace(
+        image_to_string=lambda image: "SKU: A\nProduct: Chair\nPrice: 12"
+    ))
+    product, = read_pdf(path, path.name, "Supplier")
+    assert product["raw"]["name"] == "Chair"
+    assert product["evidence"]["name"]["method"] == "pdf page OCR"
+    assert product["evidence"]["name"]["location"] == "page 1, text line 2"

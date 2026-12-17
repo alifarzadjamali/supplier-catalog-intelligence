@@ -77,7 +77,7 @@ def labelled_row(line):
     return values
 
 
-def pdf_key_value_products(lines, page_number, rel, supplier):
+def pdf_key_value_products(lines, page_number, rel, supplier, method="pdf key/value text"):
     values, locations = {}, {}
     ambiguous = False
     for line_number, line in enumerate([*lines, ""], 1):
@@ -90,7 +90,7 @@ def pdf_key_value_products(lines, page_number, rel, supplier):
             continue
         # Only explicit, contiguous product briefs qualify as fallback records.
         if not ambiguous and sum(bool(value) for value in values.values()) >= 2:
-            product = record(supplier, rel, values, locations, "pdf key/value text")
+            product = record(supplier, rel, values, locations, method)
             if product:
                 yield product
         values, locations = {}, {}
@@ -258,6 +258,8 @@ def read_pdf(path, rel, supplier):
                     yield from tables
                 else:
                     yield from pdf_key_value_products(lines, page_number, rel, supplier)
+            elif method == "pdf page OCR" and not labelled:
+                yield from pdf_key_value_products(lines, page_number, rel, supplier, "pdf page OCR")
 
 
 def read_image(path, rel, supplier):
