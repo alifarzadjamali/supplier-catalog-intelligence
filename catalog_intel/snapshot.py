@@ -24,8 +24,10 @@ def index_products(products):
 
 def compare_snapshots(before, after):
     old, new = index_products(before), index_products(after)
-    added = [dict(supplier=supplier, sku=sku) for supplier, sku in sorted(new.keys() - old.keys())]
-    removed = [dict(supplier=supplier, sku=sku) for supplier, sku in sorted(old.keys() - new.keys())]
+    added = [dict(supplier=supplier, sku=sku, product_id=new[(supplier, sku)].get('id'))
+             for supplier, sku in sorted(new.keys() - old.keys())]
+    removed = [dict(supplier=supplier, sku=sku, product_id=old[(supplier, sku)].get('id'))
+               for supplier, sku in sorted(old.keys() - new.keys())]
     changed = []
     for supplier, sku in sorted(old.keys() & new.keys()):
         key = (supplier, sku)
@@ -34,5 +36,6 @@ def compare_snapshots(before, after):
                           'after_evidence': new[key].get('evidence', {}).get(field)}
                   for field in FIELDS if old[key]['raw'][field] != new[key]['raw'][field]}
         if fields:
-            changed.append(dict(supplier=supplier, sku=sku, fields=fields))
+            changed.append(dict(supplier=supplier, sku=sku, before_id=old[key].get('id'),
+                                after_id=new[key].get('id'), fields=fields))
     return dict(added=added, removed=removed, changed=changed)

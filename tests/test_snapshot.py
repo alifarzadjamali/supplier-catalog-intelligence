@@ -10,8 +10,8 @@ def test_snapshot_reports_added_removed_and_changed_fields():
     before = [product('A', '1', unit_price='10'), product('B', '2')]
     after = [product('A', '1', unit_price='12'), product('C', '3')]
     result = compare_snapshots(before, after)
-    assert result['added'] == [{'supplier': 'C', 'sku': '3'}]
-    assert result['removed'] == [{'supplier': 'B', 'sku': '2'}]
+    assert result['added'] == [{'supplier': 'C', 'sku': '3', 'product_id': None}]
+    assert result['removed'] == [{'supplier': 'B', 'sku': '2', 'product_id': None}]
     change = result['changed'][0]['fields']['unit_price']
     assert (change['before'], change['after']) == ('10', '12')
     assert change['before_evidence']['file'] == 'catalog.csv'
@@ -68,3 +68,13 @@ def test_snapshot_preserves_missing_evidence_as_unknown():
     new = product('A', '1', unit_price='12')
     del old['evidence']['unit_price']
     assert compare_snapshots([old], [new])['changed'][0]['fields']['unit_price']['before_evidence'] is None
+
+
+def test_snapshot_exposes_ids_for_tracing_each_version():
+    old = product('A', '1', unit_price='10')
+    new = product('A', '1', unit_price='12')
+    old['id'], new['id'] = 'old-id', 'new-id'
+    change = compare_snapshots([old], [new])['changed'][0]
+    assert (change['before_id'], change['after_id']) == ('old-id', 'new-id')
+    assert compare_snapshots([], [new])['added'][0]['product_id'] == 'new-id'
+    assert compare_snapshots([old], [])['removed'][0]['product_id'] == 'old-id'
