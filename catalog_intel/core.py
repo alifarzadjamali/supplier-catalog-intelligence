@@ -205,8 +205,8 @@ def read_xlsx(path, rel, supplier):
             # Some exporters leave a stale used-range entry in the sheet XML.
             sheet.reset_dimensions()
             rows = sheet.iter_rows()
-            header = next(rows, None)
-            if not header:
+            header = next((row for row in rows if any(text(c.value) for c in row)), None)
+            if header is None:
                 continue
             keys = header_keys(c.value for c in header)
             for cells in rows:

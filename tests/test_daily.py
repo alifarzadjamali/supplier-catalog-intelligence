@@ -285,3 +285,18 @@ def test_image_ocr_keeps_adjacent_paragraphs_separate(tmp_path, monkeypatch):
     products = list(read_image(path, path.name, "Supplier"))
     assert [product["raw"]["sku"] for product in products] == ["A", "B"]
     assert products[1]["evidence"]["name"]["location"] == "OCR line 4"
+
+
+def test_workbook_skips_blank_rows_before_header(tmp_path):
+    from openpyxl import Workbook
+
+    path = tmp_path / "products.xlsx"
+    book = Workbook()
+    book.active.append([None, None])
+    book.active.append(["sku", "name"])
+    book.active.append(["A", "Chair"])
+    book.save(path)
+    book.close()
+    product, = read_xlsx(path, path.name, "Supplier")
+    assert product["raw"]["name"] == "Chair"
+    assert product["evidence"]["name"]["location"] == "Sheet!B3"
