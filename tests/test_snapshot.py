@@ -13,3 +13,18 @@ def test_snapshot_reports_added_removed_and_changed_fields():
     assert result['added'] == [{'supplier': 'C', 'sku': '3'}]
     assert result['removed'] == [{'supplier': 'B', 'sku': '2'}]
     assert result['changed'][0]['fields'] == {'unit_price': {'before': '10', 'after': '12'}}
+
+
+def test_snapshot_cli_outputs_json(tmp_path, capsys, monkeypatch):
+    import json
+    import sys
+    from catalog_intel.snapshot_cli import main
+
+    before, after = tmp_path / 'before.json', tmp_path / 'after.json'
+    before.write_text(json.dumps([product('A', '1')]), encoding='utf-8')
+    after.write_text(json.dumps([product('A', '2')]), encoding='utf-8')
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(before), str(after)])
+    main()
+    result = json.loads(capsys.readouterr().out)
+    assert result['added'][0]['sku'] == '2'
+    assert result['removed'][0]['sku'] == '1'
