@@ -161,3 +161,15 @@ def test_snapshot_cli_refuses_incomplete_extraction(tmp_path, monkeypatch, capsy
     with pytest.raises(SystemExit):
         main()
     assert 'could misreport removals' in capsys.readouterr().err
+
+
+def test_text_report_escapes_product_text_and_shows_changes():
+    from catalog_intel.snapshot import render_text
+
+    old = product('A', '1', unit_price='10')
+    new = product('A', '1', unit_price='12')
+    new['raw']['name'] = 'Chair\nAdded: fake'
+    report = render_text(compare_snapshots([old], [new]))
+    assert 'unit_price: "10" -> "12"' in report
+    assert 'Chair\\nAdded: fake' in report
+    assert '\nAdded: fake' not in report

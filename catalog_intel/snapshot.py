@@ -56,3 +56,21 @@ def compare_snapshots(before, after):
                             removed=len(removed), changed=len(changed),
                             unchanged=len(old.keys() & new.keys()) - len(changed),
                             unkeyed_before=len(unkeyed_before), unkeyed_after=len(unkeyed_after)))
+
+
+def render_text(report):
+    """Render a compact review summary with JSON-escaped supplier values."""
+    import json
+    quote = lambda value: json.dumps(value, ensure_ascii=False)
+    counts = report['counts']
+    lines = [f"Products: {counts['before']} before, {counts['after']} after",
+             f"Added: {counts['added']}; removed: {counts['removed']}; changed: {counts['changed']}; unchanged: {counts['unchanged']}",
+             f"Unkeyed: {counts['unkeyed_before']} before, {counts['unkeyed_after']} after"]
+    for label in ('added', 'removed'):
+        for item in report[label]:
+            lines.append(f"{label.title()}: {quote(item['supplier'])} / {quote(item['sku'])}")
+    for item in report['changed']:
+        lines.append(f"Changed: {quote(item['supplier'])} / {quote(item['sku'])}")
+        for field, change in item['fields'].items():
+            lines.append(f"  {field}: {quote(change['before'])} -> {quote(change['after'])}")
+    return '\n'.join(lines) + '\n'
