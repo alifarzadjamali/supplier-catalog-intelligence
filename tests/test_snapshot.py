@@ -97,3 +97,11 @@ def test_price_delta_requires_comparable_currency_and_pack():
     assert 'price_delta_per_pack' not in compare_snapshots([old], [new])['changed'][0]
     new['raw']['currency'], new['raw']['pack_size'] = 'GBP', '3'
     assert 'price_delta_per_pack' not in compare_snapshots([old], [new])['changed'][0]
+
+
+def test_snapshot_counts_include_unchanged_and_unkeyed():
+    same = product('A', '1')
+    unknown = product('A', '')
+    result = compare_snapshots([same, unknown], [same, product('A', '2')])
+    assert result['counts'] == dict(before=2, after=2, added=1, removed=0, changed=0,
+                                    unchanged=1, unkeyed_before=1, unkeyed_after=0)

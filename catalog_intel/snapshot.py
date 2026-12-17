@@ -51,4 +51,8 @@ def compare_snapshots(before, after):
                 change['price_delta_per_pack'] = str(new_price - old_price)
             changed.append(change)
     return dict(added=added, removed=removed, changed=changed,
-                unkeyed_before=unkeyed_before, unkeyed_after=unkeyed_after)
+                unkeyed_before=unkeyed_before, unkeyed_after=unkeyed_after,
+                counts=dict(before=len(before), after=len(after), added=len(added),
+                            removed=len(removed), changed=len(changed),
+                            unchanged=len(old.keys() & new.keys()) - len(changed),
+                            unkeyed_before=len(unkeyed_before), unkeyed_after=len(unkeyed_after)))
