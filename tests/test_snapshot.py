@@ -1,4 +1,4 @@
-﻿from catalog_intel.core import record
+from catalog_intel.core import record
 from catalog_intel.snapshot import compare_snapshots
 
 
@@ -28,3 +28,21 @@ def test_snapshot_cli_outputs_json(tmp_path, capsys, monkeypatch):
     result = json.loads(capsys.readouterr().out)
     assert result['added'][0]['sku'] == '2'
     assert result['removed'][0]['sku'] == '1'
+
+
+def test_snapshot_cli_writes_report_without_overwriting_input(tmp_path, monkeypatch):
+    import json
+    import sys
+    import pytest
+    from catalog_intel.snapshot_cli import main
+
+    before, after, output = [tmp_path / name for name in ('before.json', 'after.json', 'diff.json')]
+    before.write_text(json.dumps([product('A', '1')]), encoding='utf-8')
+    after.write_text(json.dumps([]), encoding='utf-8')
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(before), str(after), '-o', str(output)])
+    main()
+    assert json.loads(output.read_text(encoding='utf-8'))['removed'][0]['sku'] == '1'
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(before), str(after), '-o', str(before)])
+    with pytest.raises(SystemExit):
+        main()
+    assert json.loads(before.read_text(encoding='utf-8'))[0]['raw']['sku'] == '1'
