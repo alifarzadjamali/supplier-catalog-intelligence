@@ -105,3 +105,21 @@ def test_snapshot_counts_include_unchanged_and_unkeyed():
     result = compare_snapshots([same, unknown], [same, product('A', '2')])
     assert result['counts'] == dict(before=2, after=2, added=1, removed=0, changed=0,
                                     unchanged=1, unkeyed_before=1, unkeyed_after=0)
+
+
+def test_snapshot_cli_can_signal_changes_for_automation(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+    import pytest
+    from catalog_intel.snapshot_cli import main
+
+    before, after = tmp_path / 'before.json', tmp_path / 'after.json'
+    before.write_text(json.dumps([product('A', '1')]), encoding='utf-8')
+    after.write_text(before.read_text(encoding='utf-8'), encoding='utf-8')
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(before), str(after), '--fail-on-change'])
+    main()
+    after.write_text(json.dumps([product('A', '')]), encoding='utf-8')
+    with pytest.raises(SystemExit) as exit_info:
+        main()
+    assert exit_info.value.code == 1
+    assert 'unkeyed_after' in capsys.readouterr().out
