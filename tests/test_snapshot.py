@@ -173,3 +173,31 @@ def test_text_report_escapes_product_text_and_shows_changes():
     assert 'unit_price: "10" -> "12"' in report
     assert 'Chair\\nAdded: fake' in report
     assert '\nAdded: fake' not in report
+
+
+def test_snapshot_compares_real_extraction_and_reviewed_export(tmp_path, monkeypatch):
+    import json
+    import sys
+    from pathlib import Path
+    from catalog_intel.cli import run
+    from catalog_intel.snapshot_cli import main
+
+    config = Path(__file__).resolve().parents[1] / 'demo' / 'config.json'
+    original, reviewed = tmp_path / 'original', tmp_path / 'reviewed'
+    assert run(config, original) == 0
+    products = json.loads((original / 'products.json').read_text(encoding='utf-8'))
+    target = next(p for p in products if p['raw']['sku'] == 'C-00')
+    correction = dict(product_id=target['id'], field='delivery_charge', old='', new='15',
+                      reviewer='Reviewer', reason='Confirmed', timestamp='2026-12-17T12:00:00+00:00')
+    corrections = tmp_path / 'corrections.json'
+    corrections.write_text(json.dumps([correction]), encoding='utf-8')
+    assert run(config, reviewed, corrections) == 0
+    output = tmp_path / 'diff.json'
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(original / 'products.json'),
+                                      str(reviewed / 'products.json'), '-o', str(output)])
+    main()
+    result = json.loads(output.read_text(encoding='utf-8'))
+    assert result['counts']['changed'] == 1
+    change = result['changed'][0]['fields']['delivery_charge']
+    assert (change['before'], change['after']) == ('', '15')
+    assert change['after_evidence']['method'] == 'human correction'

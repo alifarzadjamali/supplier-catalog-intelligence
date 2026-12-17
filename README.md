@@ -46,7 +46,7 @@ Digital PDFs support ruled tables with recognizable SKU/name headers. The origin
 PRODUCT | sku=ABC-1 | name=Oak chair | category=dining chair | material=oak | finish=natural | dimensions=48x52x78 cm | variant=standard | pack_size=1 | currency=GBP | unit_price=120 | moq=1 | delivery_charge=20 | lead_time_days=5-8
 ```
 
-For image OCR, install `pip install -e ".[ocr]"` and Tesseract. Run `python -m catalog_intel.ocr` to check discovery; set `TESSERACT_CMD` for a custom executable. Windows installer registry locations are supported. OCR uses unfiltered images by default following the measured preprocessing experiment. OCR product ingestion still expects labelled rows. Files without supported product rows are explicitly reported in `ingestion_errors.json`.
+For image OCR, install `pip install -e ".[ocr]"` and Tesseract. Run `python -m catalog_intel.ocr` to check discovery; set `TESSERACT_CMD` for a custom executable. Windows installer registry locations are supported. OCR uses unfiltered images by default following the measured preprocessing experiment. OCR product ingestion supports labelled rows and explicit key/value briefs. Files without supported product rows are explicitly reported in `ingestion_errors.json`.
 
 Matching requires populated category, material, finish, dimensions, variant, and valid pack size. Missing facts never establish equivalence. Unknown shipping and unresolved delivery conditions leave totals unknown; `per order` is recognized as unconditional. Image similarity cannot bypass specification checks.
 
@@ -87,3 +87,14 @@ python -m pytest -q
 ```
 
 Downloads and derived crops stay in ignored `private/benchmark/`. Model weights use the Hugging Face cache. Source hashes and model revisions make changes detectable. Network access is needed on the first run; ordinary unit tests need neither downloads nor models nor Tesseract. For OCR ablations, pass `--mode contrast`, `--mode denoise`, or `--mode deskew` with a distinct `--output` to `evaluate_ocr.py`.
+
+## Compare catalogue runs
+
+Keep the output directories from two completed runs and compare their product snapshots:
+
+```powershell
+catalog-diff old-output/products.json new-output/products.json -o changes.json
+catalog-diff old-output/products.json new-output/products.json --format text
+```
+
+Products are paired by exact supplier and SKU. Duplicate keys stop the comparison; missing keys are reported separately for review. Changes include old and new field values, evidence and product IDs. A price difference is calculated only when the currency and valid pack size agree. The command rejects a run with a nonempty sibling `ingestion_errors.json`; if that file is absent, check extraction completeness yourself. Supplier or SKU changes appear as a removal and an addition. Use `--fail-on-change` to return exit code 1 when differences or unkeyed products require review.
