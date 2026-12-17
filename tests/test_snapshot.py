@@ -123,3 +123,22 @@ def test_snapshot_cli_can_signal_changes_for_automation(tmp_path, monkeypatch, c
         main()
     assert exit_info.value.code == 1
     assert 'unkeyed_after' in capsys.readouterr().out
+
+
+def test_snapshot_cli_keeps_previous_report_if_replace_fails(tmp_path, monkeypatch):
+    import json
+    import sys
+    import pytest
+    from pathlib import Path
+    from catalog_intel.snapshot_cli import main
+
+    before, after, output = [tmp_path / name for name in ('before.json', 'after.json', 'report.json')]
+    before.write_text(json.dumps([]), encoding='utf-8')
+    after.write_text(json.dumps([]), encoding='utf-8')
+    output.write_text('old report', encoding='utf-8')
+    monkeypatch.setattr(sys, 'argv', ['catalog-diff', str(before), str(after), '-o', str(output)])
+    monkeypatch.setattr(Path, 'replace', lambda *args: (_ for _ in ()).throw(OSError('failed')))
+    with pytest.raises(OSError):
+        main()
+    assert output.read_text(encoding='utf-8') == 'old report'
+    assert len(list(tmp_path.iterdir())) == 3

@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .snapshot import compare_snapshots
 
@@ -20,7 +21,15 @@ def main():
     if args.output:
         if any(args.output.resolve() == path.resolve() or (args.output.exists() and path.exists() and args.output.samefile(path)) for path in (args.before, args.after)):
             parser.error('Output must differ from both inputs')
-        args.output.write_text(report, encoding='utf-8')
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=args.output.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            try:
+                stream.write(report)
+                stream.close()
+                temporary.replace(args.output)
+            finally:
+                stream.close()
+                temporary.unlink(missing_ok=True)
     else:
         print(report, end='')
     if args.fail_on_change and any(result[key] for key in ('added', 'removed', 'changed', 'unkeyed_before', 'unkeyed_after')):
