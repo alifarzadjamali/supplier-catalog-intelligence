@@ -287,8 +287,16 @@ def read_image(path, rel, supplier):
                     labelled = True
                     yield result
         if not labelled:
-            yield from key_value_products([" ".join(words) for words in lines.values()], rel, supplier,
-                                          "tesseract OCR", lambda n: f"OCR line {n}")
+            # Paragraph boundaries keep adjacent product briefs separate.
+            groups = []
+            for number, (key, words) in enumerate(lines.items(), 1):
+                paragraph = key[:3]
+                if not groups or groups[-1][0] != paragraph:
+                    groups.append((paragraph, []))
+                groups[-1][1].append((number, " ".join(words)))
+            for _, group in groups:
+                yield from key_value_products([line for _, line in group], rel, supplier,
+                                              "tesseract OCR", lambda n: f"OCR line {group[n-1][0]}")
     except (ImportError, FileNotFoundError) as exc:
         raise RuntimeError(f"OCR unavailable for {rel}: install pytesseract and the Tesseract executable") from exc
 

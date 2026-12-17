@@ -264,3 +264,24 @@ def test_image_ocr_extracts_key_value_briefs(tmp_path, monkeypatch):
     assert product["raw"]["name"] == "Chair"
     assert product["evidence"]["name"]["location"] == "OCR line 2"
     assert product["evidence"]["name"]["method"] == "tesseract OCR"
+
+
+def test_image_ocr_keeps_adjacent_paragraphs_separate(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from PIL import Image
+    from catalog_intel import ocr
+    from catalog_intel.core import read_image
+
+    path = tmp_path / "scan.png"
+    Image.new("RGB", (10, 10), "white").save(path)
+    data = {"text": ["SKU:", "A", "Product:", "Chair", "SKU:", "B", "Product:", "Table"],
+            "page_num": [1] * 8, "block_num": [1] * 8,
+            "par_num": [1] * 4 + [2] * 4, "line_num": [1, 1, 2, 2] * 2}
+    monkeypatch.setattr(ocr, "configure", lambda: None)
+    monkeypatch.setitem(sys.modules, "pytesseract", SimpleNamespace(
+        Output=SimpleNamespace(DICT="dict"), image_to_data=lambda *a, **k: data
+    ))
+    products = list(read_image(path, path.name, "Supplier"))
+    assert [product["raw"]["sku"] for product in products] == ["A", "B"]
+    assert products[1]["evidence"]["name"]["location"] == "OCR line 4"
