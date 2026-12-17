@@ -1,5 +1,5 @@
 """Compare two extracted product snapshots by supplier and SKU."""
-from .core import FIELDS
+from .core import FIELDS, MONEY, decimal
 
 
 def index_products(products):
@@ -38,7 +38,17 @@ def compare_snapshots(before, after):
                           'after_evidence': new[key].get('evidence', {}).get(field)}
                   for field in FIELDS if old[key]['raw'][field] != new[key]['raw'][field]}
         if fields:
-            changed.append(dict(supplier=supplier, sku=sku, before_id=old[key].get('id'),
-                                after_id=new[key].get('id'), fields=fields))
+            change = dict(supplier=supplier, sku=sku, before_id=old[key].get('id'),
+                          after_id=new[key].get('id'), fields=fields)
+            a, b = old[key]['raw'], new[key]['raw']
+            old_price, new_price = decimal(a['unit_price']), decimal(b['unit_price'])
+            if (old_price is not None and new_price is not None and old_price >= 0 and new_price >= 0
+                    and a['currency'] in MONEY and a['currency'] == b['currency']
+                    and decimal(a['pack_size']) is not None and decimal(a['pack_size']) > 0
+                    and decimal(a['pack_size']) == int(decimal(a['pack_size']))
+                    and decimal(a['pack_size']) == decimal(b['pack_size'])
+                    and old_price != new_price):
+                change['price_delta_per_pack'] = str(new_price - old_price)
+            changed.append(change)
     return dict(added=added, removed=removed, changed=changed,
                 unkeyed_before=unkeyed_before, unkeyed_after=unkeyed_after)

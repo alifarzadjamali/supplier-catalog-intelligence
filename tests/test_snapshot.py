@@ -87,3 +87,13 @@ def test_snapshot_reports_unkeyed_products_without_guessing_matches():
     assert not result['added'] and not result['removed'] and not result['changed']
     assert result['unkeyed_before'][0]['product_id'] == 'unkeyed'
     assert result['unkeyed_after'][0]['position'] == 1
+
+
+def test_price_delta_requires_comparable_currency_and_pack():
+    old = product('A', '1', unit_price='10', currency='GBP', pack_size='2')
+    new = product('A', '1', unit_price='12.50', currency='GBP', pack_size='2')
+    assert compare_snapshots([old], [new])['changed'][0]['price_delta_per_pack'] == '2.50'
+    new['raw']['currency'] = 'USD'
+    assert 'price_delta_per_pack' not in compare_snapshots([old], [new])['changed'][0]
+    new['raw']['currency'], new['raw']['pack_size'] = 'GBP', '3'
+    assert 'price_delta_per_pack' not in compare_snapshots([old], [new])['changed'][0]
