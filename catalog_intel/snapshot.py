@@ -1,13 +1,20 @@
-﻿"""Compare two extracted product snapshots by supplier and SKU."""
+"""Compare two extracted product snapshots by supplier and SKU."""
 from .core import FIELDS
 
 
 def index_products(products):
     """Index products only when supplier and SKU form an unambiguous key."""
+    if not isinstance(products, list):
+        raise ValueError('Snapshot must be a list of products')
     index = {}
-    for product in products:
-        key = (product['supplier'], product['raw']['sku'])
-        if not all(key):
+    for position, product in enumerate(products, 1):
+        if not isinstance(product, dict) or not isinstance(product.get('supplier'), str):
+            raise ValueError(f'Product {position} needs a supplier')
+        raw = product.get('raw')
+        if not isinstance(raw, dict) or any(not isinstance(raw.get(field), str) for field in FIELDS):
+            raise ValueError(f'Product {position} needs text values for all raw fields')
+        key = (product['supplier'], raw['sku'])
+        if not all(value.strip() for value in key):
             raise ValueError('Every product needs a supplier and SKU for snapshot comparison')
         if key in index:
             raise ValueError(f'Duplicate supplier and SKU: {key!r}')

@@ -46,3 +46,15 @@ def test_snapshot_cli_writes_report_without_overwriting_input(tmp_path, monkeypa
     with pytest.raises(SystemExit):
         main()
     assert json.loads(before.read_text(encoding='utf-8'))[0]['raw']['sku'] == '1'
+
+
+def test_snapshot_rejects_malformed_and_ambiguous_products():
+    import pytest
+    from copy import deepcopy
+
+    item = product('A', '1')
+    malformed = deepcopy(item)
+    malformed['raw']['unit_price'] = None
+    for products in ({}, [None], [malformed], [product('A', ' ')], [item, item]):
+        with pytest.raises(ValueError):
+            compare_snapshots(products, [])
