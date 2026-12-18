@@ -1,6 +1,6 @@
 # Supplier Catalog Intelligence
 
-A source-linked comparison workflow for interior products. It reads CSV cells, Excel cells, and text from digital PDFs. Scanned images can be read with optional Tesseract OCR. See [PROPOSAL.md](PROPOSAL.md) for the wider plan.
+A source-linked comparison workflow for interior products. It reads CSV cells, Excel cells, and text from digital PDFs. Scanned images can be read with optional Tesseract OCR.
 
 ```mermaid
 flowchart LR
@@ -52,6 +52,23 @@ Matching requires populated category, material, finish, dimensions, variant, and
 
 A small real-document benchmark and optional Table Transformer/CLIP experiments are now available. Neither model is enabled in the production workflow. See [measured results and limitations](benchmarks/RESULTS.md).
 
+## Scope
+
+The question behind the project: an interior design team gets product data from several suppliers as Excel sheets, CSV files, PDF catalogues and scanned pages. Can the useful facts be pulled out of all of them into a comparison the team can trust?
+
+The workflow covers one small product category (chairs in the demo) and a few suppliers. It extracts SKU, name, category, material, finish, dimensions, variant, pack size, currency, unit price, MOQ, availability, delivery charge, delivery condition and lead time. Raw values stay beside normalized values, and every value points back to a file and a cell, row or page. Missing or uncertain information stays visible for a person to check; a quote with no shipping information is incomplete, not free shipping.
+
+Computer vision is used only where a measured step needs it: Tesseract OCR for scans, a connected-ink layout baseline for product cards, and optional Table Transformer and CLIP experiments. Models are chosen from error analysis, and none is switched on in the production path until it shows a measured benefit.
+
+## Limitations
+
+- The real-document benchmark is small: one development catalogue and two held-out documents, with eight labelled products. Labels have not been verified by a second person.
+- Key/value specification briefs and ordinary scanned product cards are not yet extracted into products. The held-out digital brief yields zero products and is reported in `ingestion_errors.json`.
+- Table Transformer did not help on the scanned product cards, and CLIP did no better than a pixel baseline on the retrieval test, so neither is used for production matches.
+- There are no held-out physical scans, independent product photo pairs or positive cross-supplier equivalence labels, so held-out image-link and match metrics are not reported.
+- Exchange rates and tax assumptions are entered by hand; the app does not fetch live rates.
+- Broader claims need more permission-cleared supplier catalogues with human-verified labels, evaluated without tuning on the test split.
+
 ## Checks
 
 ```powershell
@@ -59,7 +76,7 @@ python -m pip install -e .[test]
 python -m pytest
 ```
 
-This independent portfolio project is not affiliated with the clients who inspired the proposal. External source terms remain with their owners.
+This independent portfolio project is not affiliated with the procurement and interior design briefs that inspired it. External source terms remain with their owners.
 
 ## Correct a product
 
