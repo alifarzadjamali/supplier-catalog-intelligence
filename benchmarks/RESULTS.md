@@ -1,9 +1,9 @@
 # Research results — 15 November 2026
 
 This is a small smoke benchmark, not a production accuracy estimate. Three real
-source documents contain eight labelled product records. Labels were manually
-transcribed by the coding agent from source cells and rendered pages; they have
-not received independent human verification. No source documents or image crops
+source documents contain eight labelled product records. Labels were transcribed
+from source cells and rendered pages; they have not been
+independently verified. No source documents or image crops
 are committed.
 
 | Measurement | Observed result | Scope |
@@ -60,7 +60,7 @@ and [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32).
 `ocr-raw.json`, `ocr-ablation.json`, `layout-results.json`, `image-links.json`,
 `image-retrieval.json`, and `held-out-results.json` contain counts, parameters,
 predictions/rankings, environment versions and limitations. See the README for
-commands. The 31 offline regression tests exercise arithmetic, missing-spec
+commands. The offline regression tests exercise arithmetic, missing-spec
 gates, ordinary PDF table extraction, correction conflicts/evidence retention,
 empty-report replacement, metric accounting and label split validation.
 

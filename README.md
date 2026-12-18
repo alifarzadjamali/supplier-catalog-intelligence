@@ -62,7 +62,7 @@ Computer vision is used only where a measured step needs it: Tesseract OCR for s
 
 ## Limitations
 
-- The real-document benchmark is small: one development catalogue and two held-out documents, with eight labelled products. Labels have not been verified by a second person.
+- The real-document benchmark is small: one development catalogue and two held-out documents, with eight labelled products. Labels have not been independently verified.
 - Key/value specification briefs and ordinary scanned product cards are not yet extracted into products. The held-out digital brief yields zero products and is reported in `ingestion_errors.json`.
 - Table Transformer did not help on the scanned product cards, and CLIP did no better than a pixel baseline on the retrieval test, so neither is used for production matches.
 - There are no held-out physical scans, independent product photo pairs or positive cross-supplier equivalence labels, so held-out image-link and match metrics are not reported.
