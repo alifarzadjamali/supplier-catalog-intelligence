@@ -1,5 +1,7 @@
 # Supplier Catalog Intelligence
 
+[![Tests](https://github.com/alifarzadjamali/supplier-catalog-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/alifarzadjamali/supplier-catalog-intelligence/actions/workflows/tests.yml)
+
 A source-linked comparison workflow for interior products. It reads CSV cells, Excel cells, and text from digital PDFs. Scanned images can be read with optional Tesseract OCR.
 
 ```mermaid
@@ -13,6 +15,13 @@ flowchart LR
     G --> H[Calculate delivered totals]
     H --> I[Comparison and review queue]
 ```
+
+## What it shows
+
+- **Extraction with evidence:** every value from CSV, Excel, PDF or OCR keeps its file and cell, row or page.
+- **Comparison that refuses to guess:** offers are grouped only when the specifications agree, and a missing delivery fee leaves the total unknown.
+- **Human review:** a review queue, an audited correction file and a diff between catalogue runs.
+- **Measured model choices:** OCR preprocessing, Table Transformer and CLIP were benchmarked on real documents, and the ones that did not help stay off ([results](benchmarks/RESULTS.md)).
 
 ### What the team sees
 
@@ -76,7 +85,7 @@ python -m pip install -e .[test]
 python -m pytest
 ```
 
-This independent portfolio project is not affiliated with the procurement and interior design briefs that inspired it. External source terms remain with their owners.
+This independent portfolio project is not affiliated with the procurement and interior design briefs that inspired it. The code is under the [MIT License](LICENSE). External source terms remain with their owners.
 
 ## Correct a product
 
