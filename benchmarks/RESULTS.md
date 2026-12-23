@@ -2,9 +2,10 @@
 
 This is a small smoke benchmark, not a production accuracy estimate. Three real
 source documents contain eight labelled product records. Labels were transcribed
-from source cells and rendered pages; they have not been
+with software assistance from source cells and rendered pages; they have not been
 independently verified. No source documents or image crops
-are committed.
+are committed. The held-out run was repeated on 23 December 2026 with newer
+package versions and gave the same results (`held-out-results.json`).
 
 | Measurement | Observed result | Scope |
 | --- | --- | --- |
