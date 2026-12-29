@@ -2,7 +2,9 @@
 
 [![Tests](https://github.com/alifarzadjamali/supplier-catalog-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/alifarzadjamali/supplier-catalog-intelligence/actions/workflows/tests.yml)
 
-A source-linked comparison workflow for interior products. It reads CSV cells, Excel cells, and text from digital PDFs. Scanned images can be read with optional Tesseract OCR.
+I wanted to compare products from different suppliers and still be able to find the cell or PDF page behind a price. The demo puts 36 chairs from three invented suppliers into one comparison. If shipping is missing, the delivered total stays blank.
+
+Scanned product cards were harder. I tried Table Transformer for layout and CLIP for retrieval. The layout model didn't help on those cards, and CLIP did no better than the pixel baseline in this test. The [benchmark results](benchmarks/RESULTS.md) explain why neither model is in the matching workflow.
 
 ```mermaid
 flowchart LR
