@@ -4,7 +4,7 @@
 
 I wanted to compare products from different suppliers and still be able to find the cell or PDF page behind a price. The demo puts 36 chairs from three invented suppliers into one comparison. If shipping is missing, the delivered total stays blank.
 
-Scanned product cards were harder. I tried Table Transformer for layout and CLIP for retrieval. The layout model didn't help on those cards, and CLIP did no better than the pixel baseline in this test. The [benchmark results](benchmarks/RESULTS.md) explain why neither model is in the matching workflow.
+The demo’s £94 quote for chair B-00 comes from cell `Chairs!J2` in [Supplier B’s workbook](demo/supplier_b.xlsx). Delivery is £15 per order in `Chairs!M2`. At the requested quantity of four, the comparison shows £391. Supplier C’s quote lands in the same group, but its PDF leaves delivery blank. The team can compare the specifications now and ask for the missing fee before choosing a supplier.
 
 ```mermaid
 flowchart LR
@@ -33,17 +33,7 @@ flowchart LR
 | Supplier B · B-00 | £94 | £15 | £391 | Ready |
 | Supplier C · C-00 | £98 | Unknown | **Unknown** | Check delivery fee |
 
-These are invented demo rows. The report links each input value back to its source location. It never treats a missing delivery fee as free shipping.
-
-## Try it
-
-```powershell
-python -m pip install -e .
-python scripts/make_demo.py
-catalog-intel demo/config.json -o demo/output
-```
-
-The invented demo has 36 chairs from three suppliers. Open `demo/output/comparison.xlsx` or `comparison.csv`, then check `summary.md`, `review_queue.csv`, `manifest.json`, `assumptions.json`, and `ingestion_errors.json`. Missing shipping stays unknown, so those rows have no delivered total. Every populated input field has a file and cell, row, or page reference in the `evidence` column.
+The demo produces 36 options. Of those, 33 have a delivered total and three need review. Open the `evidence` column on B-00 to see the workbook references for its price and delivery fee.
 
 ## Use your own files
 
@@ -61,24 +51,7 @@ For image OCR, install `pip install -e ".[ocr]"` and Tesseract. Run `python -m c
 
 Matching requires populated category, material, finish, dimensions, variant, and valid pack size. Missing facts never establish equivalence. Unknown shipping and unresolved delivery conditions leave totals unknown; `per order` is recognized as unconditional. Image similarity cannot bypass specification checks.
 
-A small real-document benchmark and optional Table Transformer/CLIP experiments are now available. Neither model is enabled in the production workflow. See [measured results and limitations](benchmarks/RESULTS.md).
-
-## Scope
-
-The question behind the project: an interior design team gets product data from several suppliers as Excel sheets, CSV files, PDF catalogues and scanned pages. Can the useful facts be pulled out of all of them into a comparison the team can trust?
-
-The workflow covers one small product category (chairs in the demo) and a few suppliers. It extracts SKU, name, category, material, finish, dimensions, variant, pack size, currency, unit price, MOQ, availability, delivery charge, delivery condition and lead time. Raw values stay beside normalized values, and every value points back to a file and a cell, row or page. Missing or uncertain information stays visible for a person to check; a quote with no shipping information is incomplete, not free shipping.
-
-Computer vision is used only where a measured step needs it: Tesseract OCR for scans, a connected-ink layout baseline for product cards, and optional Table Transformer and CLIP experiments. Models are chosen from error analysis, and none is switched on in the production path until it shows a measured benefit.
-
-## Limitations
-
-- The real-document benchmark is small: one development catalogue and two held-out documents, with eight labelled products. Labels have not been independently verified.
-- Key/value specification briefs and ordinary scanned product cards are not yet extracted into products. The held-out digital brief yields zero products and is reported in `ingestion_errors.json`.
-- Table Transformer did not help on the scanned product cards, and CLIP did no better than a pixel baseline on the retrieval test, so neither is used for production matches.
-- There are no held-out physical scans, independent product photo pairs or positive cross-supplier equivalence labels, so held-out image-link and match metrics are not reported.
-- Exchange rates and tax assumptions are entered by hand; the app does not fetch live rates.
-- Broader claims need more permission-cleared supplier catalogues with human-verified labels, evaluated without tuning on the test split.
+On four scanned chair cards, a connected-ink layout detector found three regions. Table Transformer found none and added a false positive. CLIP and a pixel baseline both ranked the correct crop first on all four reduced-contrast queries. Those were altered versions of the same crops, so this test gave me no reason to add image similarity to cross-supplier matching. [Benchmark results and held-out tests](benchmarks/RESULTS.md)
 
 ## Checks
 
@@ -126,3 +99,23 @@ catalog-diff old-output/products.json new-output/products.json --format text
 ```
 
 Products are paired by exact supplier and SKU. Duplicate keys stop the comparison; missing keys are reported separately for review. Changes include old and new field values, evidence and product IDs. A price difference is calculated only when the currency and valid pack size agree. The command rejects a run with a nonempty sibling `ingestion_errors.json`; if that file is absent, check extraction completeness yourself. Supplier or SKU changes appear as a removal and an addition. Use `--fail-on-change` to return exit code 1 when differences or unkeyed products require review.
+
+## Try it
+
+Use Python 3.10 or newer. The repository includes the [demo inputs and comparison settings](demo/config.json). From the repo root, run:
+
+```powershell
+python -m pip install -e .
+catalog-intel demo/config.json -o demo/output
+```
+
+The invented demo has 36 chairs from three suppliers. Open `demo/output/comparison.xlsx` or `comparison.csv`, then check `summary.md`, `review_queue.csv`, `manifest.json`, `assumptions.json`, and `ingestion_errors.json`. Missing shipping stays unknown, so those rows have no delivered total. Every populated input field has a file and cell, row, or page reference in the `evidence` column.
+
+## Limitations
+
+- The real-document benchmark is small: one development catalogue and two held-out documents, with eight labelled products. Labels have not been independently verified.
+- The parser handles explicit key/value rows, but the held-out digital brief yielded zero products. Its table was located successfully. Extraction still failed, and the run recorded the file in `ingestion_errors.json`.
+- Table Transformer did not help on the scanned product cards, and CLIP did no better than a pixel baseline on the retrieval test, so neither is used for production matches.
+- There are no held-out physical scans, independent product photo pairs or positive cross-supplier equivalence labels, so held-out image-link and match metrics are not reported.
+- Exchange rates and tax assumptions are entered by hand; the app does not fetch live rates.
+- Broader claims need more permission-cleared supplier catalogues with human-verified labels, evaluated without tuning on the test split.
